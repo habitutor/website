@@ -18,17 +18,21 @@ function optionText(content: string) {
   }
 }
 
+// Pengisi kosong yang diketik admin karena editor mewajibkan isi. Tanda seperti + < > = sengaja tidak termasuk.
+const FILLER = /^[.\-–—…_]*$/;
+
 /**
- * Benar kalau isi setiap pilihan hanya huruf labelnya sendiri ("A", "B.", "(C)"), artinya teks pilihannya sudah
- * ditulis di dalam soal.
+ * Benar kalau tidak satu pun pilihan membawa informasi: isinya kosong, tanda pengisi ("."), atau huruf labelnya
+ * sendiri ("A", "B.", "(C)"). Artinya teks pilihannya sudah ditulis di dalam soal.
  */
 export function areLetterOnlyOptions(options: Array<{ code: string; content: string }>) {
   return (
     options.length > 0 &&
     options.every((option) => {
-      const letter = optionText(option.content)
-        ?.trim()
-        .match(/^\(?\s*([a-j])\s*[).:]?$/i)?.[1];
+      const text = optionText(option.content)?.trim();
+      if (text === undefined) return false;
+      if (FILLER.test(text)) return true;
+      const letter = text.match(/^\(?\s*([a-j])\s*[).:]?$/i)?.[1];
       return letter?.toUpperCase() === option.code.trim().toUpperCase();
     })
   );
