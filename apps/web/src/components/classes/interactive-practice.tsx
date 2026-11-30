@@ -6,6 +6,7 @@ import { TiptapRenderer } from "@/components/tiptap/renderer";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
+import { areLetterOnlyOptions } from "./option-labels";
 
 type Question = {
   questionId: number;
@@ -79,6 +80,7 @@ export function InteractivePractice({
   const isCorrect = current.answers.some((a) => a.id === savedAnswerId && a.isCorrect);
   const doneCount = questions.filter((q) => answered.has(q.questionId)).length;
   const goTo = (next: number) => setChosenIndex(next);
+  const lettersOnly = areLetterOnlyOptions(current.answers);
 
   return (
     <div className="space-y-4">
@@ -133,7 +135,8 @@ export function InteractivePractice({
           <TiptapRenderer key={current.questionId} content={current.question} />
         </div>
 
-        <div className="flex flex-col gap-2.5">
+        {lettersOnly && <p className="mb-2.5 text-sm font-bold text-sr-ink">Pilih jawabanmu</p>}
+        <div className={lettersOnly ? "grid grid-cols-5 gap-2 sm:max-w-md sm:gap-3" : "flex flex-col gap-2.5"}>
           {current.answers.map((option) => {
             const isPicked = pickedId === option.id;
             const showCorrect = isAnswered && option.isCorrect;
@@ -145,8 +148,14 @@ export function InteractivePractice({
                 aria-pressed={isPicked}
                 disabled={isAnswered || answerMutation.isPending}
                 onClick={() => setSelected((prev) => ({ ...prev, [current.questionId]: option.id }))}
+                aria-label={
+                  lettersOnly
+                    ? `Pilihan ${option.code}${showCorrect ? ", jawaban benar" : showWrong ? ", jawaban salah" : ""}`
+                    : undefined
+                }
                 className={cn(
-                  "flex items-start gap-3 rounded-sr-md border-2 p-3 text-left transition-colors",
+                  "flex gap-3 rounded-sr-md border-2 transition-colors",
+                  lettersOnly ? "relative min-w-0 items-center justify-center px-0 py-2" : "items-start p-3 text-left",
                   showCorrect
                     ? "border-sr-live bg-[#edfcf4]"
                     : showWrong
@@ -167,17 +176,34 @@ export function InteractivePractice({
                         : "bg-sr-blue-50 text-sr-blue-700",
                   )}
                 >
-                  {showCorrect ? (
+                  {showCorrect && !lettersOnly ? (
                     <CheckIcon weight="bold" className="size-4" aria-label="Jawaban benar" />
-                  ) : showWrong ? (
+                  ) : showWrong && !lettersOnly ? (
                     <XIcon weight="bold" className="size-4" aria-label="Jawaban salah" />
                   ) : (
                     option.code
                   )}
                 </span>
-                <span className="min-w-0 flex-1 pt-1 wrap-break-word text-sr-ink-2">
-                  <OptionContent content={option.content} />
-                </span>
+                {!lettersOnly ? (
+                  <span className="min-w-0 flex-1 pt-1 wrap-break-word text-sr-ink-2">
+                    <OptionContent content={option.content} />
+                  </span>
+                ) : (
+                  (showCorrect || showWrong) && (
+                    <span
+                      className={cn(
+                        "absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full text-white",
+                        showCorrect ? "bg-sr-live" : "bg-rose-500",
+                      )}
+                    >
+                      {showCorrect ? (
+                        <CheckIcon weight="bold" className="size-3" />
+                      ) : (
+                        <XIcon weight="bold" className="size-3" />
+                      )}
+                    </span>
+                  )
+                )}
               </button>
             );
           })}
