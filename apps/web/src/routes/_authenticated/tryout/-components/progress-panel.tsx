@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cocokkanKelas } from "@/lib/subtes-kelas";
 import { cn } from "@/lib/utils";
 import { type client, orpc } from "@/utils/orpc";
 
@@ -24,7 +25,9 @@ function ringkasanSelisih(selisih: number | null) {
   return `${selisih > 0 ? "Naik" : "Turun"} ${Math.abs(selisih)} poin dari try out sebelumnya.`;
 }
 
-function BarisSkor({ label, skor, sorot }: { label: string; skor: number; sorot?: boolean }) {
+type Kelas = ReadonlyArray<{ shortName: string }>;
+
+function BarisSkor({ label, skor, sorot, kelas }: { label: string; skor: number; sorot?: boolean; kelas?: string }) {
   return (
     <li>
       <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -37,6 +40,16 @@ function BarisSkor({ label, skor, sorot }: { label: string; skor: number; sorot?
           style={{ width: lebarBatang(skor) }}
         />
       </div>
+      {kelas && (
+        <Link
+          to="/classes/$shortName"
+          params={{ shortName: kelas.toLowerCase() }}
+          aria-label={`Buka kelas ${label}`}
+          className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-sr-blue-700 underline decoration-sr-blue-200 underline-offset-2 hover:decoration-sr-blue-600 focus-visible:ring-[3px] focus-visible:ring-sr-blue-500/40 focus-visible:outline-none"
+        >
+          Buka kelasnya
+        </Link>
+      )}
     </li>
   );
 }
@@ -86,14 +99,11 @@ function Perkembangan({
         </Suspense>
       </figure>
       <p className="mt-1 text-center text-xs text-sr-muted">Urutan try out, dari yang paling lama ke terbaru</p>
-      <p className="mt-4 text-xs text-sr-muted">
-        Skala 200 sampai 800. Tiap try out punya tingkat kesulitan berbeda, jadi naik turun kecil itu wajar.
-      </p>
     </section>
   );
 }
 
-export function ProgressView({ data }: { data: Progress }) {
+export function ProgressView({ data, kelas = [] }: { data: Progress; kelas?: Kelas }) {
   const terakhir = data.riwayat.at(-1);
 
   if (!terakhir || !data.ringkasan) {
@@ -116,7 +126,13 @@ export function ProgressView({ data }: { data: Progress }) {
         ) : (
           <ol className="mt-4 space-y-3">
             {data.subtesTerlemah.map((item, index) => (
-              <BarisSkor key={item.subtesId} label={item.namaSubtes} skor={item.skor} sorot={index === 0} />
+              <BarisSkor
+                key={item.subtesId}
+                label={item.namaSubtes}
+                skor={item.skor}
+                sorot={index === 0}
+                kelas={cocokkanKelas(item.namaSubtes, kelas) ?? undefined}
+              />
             ))}
           </ol>
         )}
@@ -134,6 +150,8 @@ export function ProgressView({ data }: { data: Progress }) {
 
 export function ProgressPanel() {
   const { data, isPending, isError, isFetching, refetch } = useQuery(orpc.tryout.progress.queryOptions({}));
+  // Sama dengan halaman Kelas, jadi sering sudah ada di cache. Kalau gagal, tautan kelas saja yang tidak muncul.
+  const daftarKelas = useQuery(orpc.subtest.list.queryOptions({ input: {} }));
 
   if (isPending) return <Skeleton className="h-56 w-full rounded-sr-xl" />;
 
@@ -151,5 +169,5 @@ export function ProgressPanel() {
     );
   }
 
-  return <ProgressView data={data} />;
+  return <ProgressView data={data} kelas={daftarKelas.data?.data ?? []} />;
 }

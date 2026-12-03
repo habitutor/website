@@ -23,6 +23,7 @@ import { ReferralPromoCard } from "@/components/affiliate/referral-promo-card";
 import { CountUp } from "@/routes/-home/motion-bits";
 import { orpc } from "@/utils/orpc";
 import { PembahasanPaywall } from "../-components/freemium-access";
+import { PeringkatInfo } from "../-components/peringkat-info";
 
 export const Route = createFileRoute("/_authenticated/tryout/result/$sesiId")({
   head: () => ({
@@ -161,6 +162,7 @@ function TryoutResultPage() {
           </span>
           <span className="text-sm font-bold text-white/95">total skor</span>
         </p>
+        {result.posisi && <PeringkatInfo posisi={result.posisi} />}
         <motion.img
           src="/avatar/testimone-avatar.webp"
           alt=""
