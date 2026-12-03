@@ -4,6 +4,7 @@ import { ORPCError } from "@orpc/client";
 import { type } from "arktype";
 import { eq } from "drizzle-orm";
 import { authed, authedRateLimited } from "../../index";
+import { isAdminRole } from "@habitutor/shared/auth-domain";
 import { canAccessContent } from "@habitutor/shared/content-access";
 import { convertToTiptap } from "../../lib/tiptap";
 import { recordStreakActivity } from "../streak/service";
@@ -320,8 +321,7 @@ const getProgressOverview = authed
     // difficult subjects with the lowest completion ratio, otherwise the
     // least-completed subtest overall. Not ML — a transparent server heuristic.
     const aiEnabled = process.env.FEATURE_AI_RECOMMENDATION !== "false";
-    let recommended: { shortName: string; name: string; reason: "difficult_subject" | "lowest_progress" } | null =
-      null;
+    let recommended: { shortName: string; name: string; reason: "difficult_subject" | "lowest_progress" } | null = null;
 
     if (aiEnabled) {
       const [row] = await db
@@ -353,10 +353,36 @@ const getProgressOverview = authed
     return { subtests, recommended, aiEnabled };
   });
 
+/**
+ * Video yang sebaiknya ditonton berikutnya untuk beberapa kelas sekaligus (dipakai kartu subtes terlemah).
+ * GET /subtests/rekomendasi-video
+ */
+const getRekomendasiVideo = authed
+  .route({
+    path: "/subtests/rekomendasi-video",
+    method: "GET",
+    tags: ["Content"],
+  })
+  .input(
+    type({
+      // SNBT punya 7 subtes; batas ini mencegah input besar.
+      shortNames: "string[] <= 10",
+    }),
+  )
+  .handler(async ({ input, context }) => {
+    const { user } = context.session;
+    return subtestRepo.rekomendasiVideo({
+      userId: user.id,
+      shortNames: input.shortNames,
+      aksesPenuh: Boolean(user.isPremium) || isAdminRole(user.role),
+    });
+  });
+
 export const subtestRouter = {
   list: listSubtests,
   byShortName: getSubtestByShortName,
   progressOverview: getProgressOverview,
+  rekomendasiVideo: getRekomendasiVideo,
   content: {
     practice: practiceRouter,
     list: listContentByCategory,

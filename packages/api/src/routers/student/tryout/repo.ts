@@ -9,45 +9,12 @@ import {
   tryoutSubtes,
 } from "@habitutor/db/schema/tryout";
 import { user } from "@habitutor/db/schema/user";
-import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
-import { fisherYatesShuffle, hitungRataRataSkor, hitungSkorSkala, TryoutError } from "./logic";
+import { and, desc, eq, gt } from "drizzle-orm";
+import { fisherYatesShuffle, hitungSkorSkala, TryoutError } from "./logic";
 import { canViewFreemiumPembahasan } from "./freemium-logic";
-import { hitungPeringkat } from "./peringkat-logic";
+import { peringkatRepo } from "./peringkat-repo";
+import { getSkalaTryout, hitungTotalSkorSkala } from "./skala";
 import { freemiumRepo } from "./freemium-repo";
-
-type SkalaTryout = { poinMaksimal: Map<string, number>; jumlahSubtes: number };
-
-/** Poin maksimal tiap subtes (jumlah poin semua soal) dan jumlah subtes dalam satu tryout. */
-async function getSkalaTryout(db: DrizzleDatabase, tryoutId: string): Promise<SkalaTryout> {
-  const [poinRows, subtesRows] = await Promise.all([
-    db
-      .select({
-        subtesId: tryoutSoal.subtesId,
-        poinMaksimal: sql<number>`COALESCE(SUM(${tryoutSoal.poin}), 0)`.mapWith(Number),
-      })
-      .from(tryoutSoal)
-      .innerJoin(tryoutSubtes, eq(tryoutSoal.subtesId, tryoutSubtes.id))
-      .where(eq(tryoutSubtes.tryoutId, tryoutId))
-      .groupBy(tryoutSoal.subtesId),
-    db.select({ id: tryoutSubtes.id }).from(tryoutSubtes).where(eq(tryoutSubtes.tryoutId, tryoutId)),
-  ]);
-
-  return {
-    poinMaksimal: new Map(poinRows.map((row) => [row.subtesId, row.poinMaksimal] as const)),
-    jumlahSubtes: subtesRows.length,
-  };
-}
-
-/** Total skor skala 200-800 = rata-rata skor subtes; subtes yang belum dikerjakan dihitung 200. */
-function hitungTotalSkorSkala(
-  sesiSubtes: Array<{ subtesId: string; skorSubtes: number | null }>,
-  skala: SkalaTryout | undefined,
-): number {
-  const skorTiapSubtes = sesiSubtes.map((ss) =>
-    hitungSkorSkala(ss.skorSubtes ?? 0, skala?.poinMaksimal.get(ss.subtesId) ?? 0),
-  );
-  return hitungRataRataSkor(skorTiapSubtes, skala?.jumlahSubtes ?? skorTiapSubtes.length);
-}
 
 type TryoutQuestionItem = {
   sesiSoalId: string;
@@ -624,38 +591,8 @@ export const tryoutRepo = {
     const skala = await getSkalaTryout(db, sesi.tryoutId);
     const totalSkor = hitungTotalSkorSkala(allSubtesScores, skala);
 
-    // Peringkat hanya di antara sesi yang sudah berakhir. Sesi yang masih berjalan skornya belum final,
-    // dan siswa yang mengulang dihitung sekali (lihat hitungPeringkat).
-    const semuaSubtesTryout = await db
-      .select({
-        sesiId: tryoutSesi.id,
-        userId: tryoutSesi.userId,
-        mulaiAt: tryoutSesi.mulaiAt,
-        subtesId: tryoutSesiSubtes.subtesId,
-        skorSubtes: tryoutSesiSubtes.skorSubtes,
-      })
-      .from(tryoutSesi)
-      .leftJoin(tryoutSesiSubtes, eq(tryoutSesi.id, tryoutSesiSubtes.sesiId))
-      .where(and(eq(tryoutSesi.tryoutId, sesi.tryoutId), inArray(tryoutSesi.status, ["selesai", "expired"])));
-
-    const sesiBerakhir = new Map<
-      string,
-      { userId: string; mulaiAt: Date; subtes: Array<{ subtesId: string; skorSubtes: number | null }> }
-    >();
-    for (const row of semuaSubtesTryout) {
-      const item = sesiBerakhir.get(row.sesiId) ?? { userId: row.userId, mulaiAt: row.mulaiAt, subtes: [] };
-      if (row.subtesId !== null) item.subtes.push({ subtesId: row.subtesId, skorSubtes: row.skorSubtes });
-      sesiBerakhir.set(row.sesiId, item);
-    }
-
-    const peserta = [...sesiBerakhir].map(([id, item]) => ({
-      sesiId: id,
-      userId: item.userId,
-      mulaiAt: item.mulaiAt,
-      totalSkor: hitungTotalSkorSkala(item.subtes, skala),
-    }));
-    const posisi = hitungPeringkat(peserta, sesiId);
-    // Dipertahankan sebagai angka untuk klien lama; sesi yang belum berakhir dibandingkan dengan peserta yang sudah.
+    // Aturan peringkat ada di hitungPeringkat: hanya sesi berakhir yang ada jawabannya, satu per siswa.
+    const { posisi, peserta } = await peringkatRepo.posisiSesi({ db, tryoutId: sesi.tryoutId, sesiId, skala });
     const ranking = posisi?.posisi ?? peserta.filter((item) => item.totalSkor > totalSkor).length + 1;
 
     // Ambil skor per subtes dengan relasi

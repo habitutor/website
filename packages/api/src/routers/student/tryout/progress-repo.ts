@@ -1,11 +1,11 @@
 import { type DrizzleDatabase, db as defaultDb } from "@habitutor/db";
-import { tryoutSesi, tryoutSoal, tryoutSubtes } from "@habitutor/db/schema/tryout";
+import { tryoutSesi, tryoutSesiSoal, tryoutSesiSubtes, tryoutSoal, tryoutSubtes } from "@habitutor/db/schema/tryout";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { SesiSelesai } from "./progress-logic";
 
 export const progressRepo = {
   /**
-   * Try out milik satu siswa yang sudah berakhir. Jumlah query tetap tiga,
+   * Try out milik satu siswa yang sudah berakhir. Jumlah query tetap empat,
    * berapa pun banyaknya try out yang pernah dikerjakan.
    */
   getSesiSelesai: async ({
@@ -31,7 +31,9 @@ export const progressRepo = {
 
     const tryoutIds = [...new Set(daftarSesi.map((sesi) => sesi.tryoutId))];
 
-    const [poinRows, subtesRows] = await Promise.all([
+    const sesiIds = daftarSesi.map((sesi) => sesi.id);
+
+    const [poinRows, subtesRows, jawabanRows] = await Promise.all([
       db
         .select({
           subtesId: tryoutSoal.subtesId,
@@ -45,6 +47,11 @@ export const progressRepo = {
         .select({ tryoutId: tryoutSubtes.tryoutId })
         .from(tryoutSubtes)
         .where(inArray(tryoutSubtes.tryoutId, tryoutIds)),
+      db
+        .selectDistinct({ sesiId: tryoutSesiSubtes.sesiId })
+        .from(tryoutSesiSoal)
+        .innerJoin(tryoutSesiSubtes, eq(tryoutSesiSoal.sesiSubtesId, tryoutSesiSubtes.id))
+        .where(and(inArray(tryoutSesiSubtes.sesiId, sesiIds), eq(tryoutSesiSoal.isDijawab, true))),
     ]);
 
     const poinMaksimal = new Map(poinRows.map((row) => [row.subtesId, row.poinMaksimal] as const));
@@ -53,8 +60,11 @@ export const progressRepo = {
       jumlahSubtes.set(tryoutId, (jumlahSubtes.get(tryoutId) ?? 0) + 1);
     }
 
+    const adaJawaban = new Set(jawabanRows.map((row) => row.sesiId));
+
     return daftarSesi.map((sesi) => ({
       sesiId: sesi.id,
+      adaJawaban: adaJawaban.has(sesi.id),
       tryoutId: sesi.tryoutId,
       judul: sesi.tryout.judul,
       waktu: sesi.selesaiAt ?? sesi.mulaiAt,

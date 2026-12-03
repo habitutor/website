@@ -8,7 +8,7 @@ import {
   userProgress,
   videoMaterial,
 } from "@habitutor/db/schema/subtest";
-import { and, eq, ilike, sql } from "drizzle-orm";
+import { and, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 
 type RecentContentView = {
   viewedAt: Date;
@@ -42,6 +42,48 @@ const firstVideoUrl = sql<string | null>`(
 )`;
 
 export const subtestRepo = {
+  /**
+   * Untuk tiap kelas: materi berurutan paling awal yang punya video dan belum ditonton siswa.
+   * Siswa tanpa akses penuh hanya bisa membuka materi pertama, jadi hanya itu yang boleh direkomendasikan.
+   * Satu query untuk semua kelas.
+   */
+  rekomendasiVideo: async ({
+    db = defaultDb,
+    userId,
+    shortNames,
+    aksesPenuh,
+  }: {
+    db?: DrizzleDatabase;
+    userId: string;
+    shortNames: string[];
+    aksesPenuh: boolean;
+  }) => {
+    if (shortNames.length === 0) return [];
+
+    return db
+      .selectDistinctOn([subtest.shortName], {
+        shortName: subtest.shortName,
+        contentId: contentItem.id,
+        judul: contentItem.title,
+      })
+      .from(contentItem)
+      .innerJoin(subtest, eq(contentItem.subtestId, subtest.id))
+      .innerJoin(videoMaterial, eq(videoMaterial.contentItemId, contentItem.id))
+      .leftJoin(userProgress, and(eq(userProgress.contentItemId, contentItem.id), eq(userProgress.userId, userId)))
+      .where(
+        and(
+          inArray(
+            sql`lower(${subtest.shortName})`,
+            shortNames.map((kode) => kode.toLowerCase()),
+          ),
+          eq(contentItem.type, "material"),
+          or(isNull(userProgress.id), eq(userProgress.videoCompleted, false)),
+          aksesPenuh ? undefined : eq(contentItem.order, 1),
+        ),
+      )
+      .orderBy(subtest.shortName, contentItem.order, contentItem.id);
+  },
+
   listSubtests: async ({ db = defaultDb, limit, offset }: { db?: DrizzleDatabase; limit: number; offset: number }) => {
     return db
       .select({
@@ -346,10 +388,7 @@ export const subtestRepo = {
       })
       .from(subtest)
       .leftJoin(contentItem, and(eq(contentItem.subtestId, subtest.id), eq(contentItem.type, "material")))
-      .leftJoin(
-        userProgress,
-        and(eq(userProgress.contentItemId, contentItem.id), eq(userProgress.userId, userId)),
-      )
+      .leftJoin(userProgress, and(eq(userProgress.contentItemId, contentItem.id), eq(userProgress.userId, userId)))
       .groupBy(subtest.id)
       .orderBy(subtest.order);
   },

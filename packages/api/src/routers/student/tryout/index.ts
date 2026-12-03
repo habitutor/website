@@ -7,6 +7,7 @@ import { toOrpcError } from "./logic";
 import { freemiumRepo } from "./freemium-repo";
 import { getTarget, setTarget } from "./target";
 import { susunPerkembangan } from "./progress-logic";
+import { peringkatRepo } from "./peringkat-repo";
 import { progressRepo } from "./progress-repo";
 
 /**
@@ -354,7 +355,14 @@ const getProgress = authed
   .handler(async ({ context }) => {
     try {
       // userId hanya dari sesi login, tidak pernah dari input, supaya siswa tidak bisa melihat data siswa lain.
-      return susunPerkembangan(await progressRepo.getSesiSelesai({ userId: context.session.user.id }));
+      const perkembangan = susunPerkembangan(await progressRepo.getSesiSelesai({ userId: context.session.user.id }));
+      const terakhir = perkembangan.riwayat.at(-1);
+      // Hanya try out terakhir yang dihitung peringkatnya, supaya biayanya tidak naik mengikuti jumlah try out.
+      const peringkatTerakhir = terakhir
+        ? (await peringkatRepo.posisiSesi({ tryoutId: terakhir.tryoutId, sesiId: terakhir.sesiId })).posisi
+        : null;
+
+      return { ...perkembangan, peringkatTerakhir };
     } catch (error) {
       throw toOrpcError(error, "Gagal mengambil perkembangan try out");
     }
