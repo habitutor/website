@@ -73,19 +73,27 @@ export function CountUp({ to, duration = 1.6, className, prefix = "", suffix = "
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true });
   const reduceMotion = useReducedMotion();
-  const [hydrated, setHydrated] = useState(false);
-  const [value, setValue] = useState(0);
-
-  useEffect(() => setHydrated(true), []);
+  const [animatedValue, setAnimatedValue] = useState<number | null>(null);
 
   useEffect(() => {
     if (!isInView || reduceMotion) return;
-    const controls = animate(0, to, { duration, ease: [0.2, 0.7, 0.2, 1], onUpdate: (v) => setValue(Math.round(v)) });
-    return () => controls.stop();
+
+    const controls = animate(0, to, {
+      duration,
+      ease: [0.2, 0.7, 0.2, 1],
+      onUpdate: (v) => setAnimatedValue(Math.round(v)),
+      onComplete: () => setAnimatedValue(null),
+    });
+
+    return () => {
+      controls.stop();
+      setAnimatedValue(null);
+    };
   }, [isInView, reduceMotion, to, duration]);
 
-  // Sebelum hidrasi (SSR, tanpa JavaScript) dan saat "kurangi gerakan" aktif, tampilkan angka sebenarnya.
-  const shown = hydrated && !reduceMotion ? value : to;
+  // Angka asli selalu jadi tampilan dasar. Animasi hanya meminjam angka sementara saat berjalan,
+  // jadi elemen yang belum terlihat atau animasi yang gagal tidak pernah menampilkan 0.
+  const shown = animatedValue ?? to;
 
   return (
     <span ref={ref} className={cn("tabular-nums", className)}>

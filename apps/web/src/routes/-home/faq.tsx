@@ -1,7 +1,7 @@
 import { ChatCircleDotsIcon, PlusIcon, WhatsappLogoIcon } from "@phosphor-icons/react";
 import { Image } from "@unpic/react";
-import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode, useState } from "react";
+import { motion } from "motion/react";
+import { type ReactNode, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import { DATA } from "./data";
 import { Float } from "./motion-bits";
@@ -86,6 +86,8 @@ function FaqRow({
   isOpen: boolean;
   onToggle: () => void;
 }) {
+  const answerId = useId();
+
   return (
     <motion.div
       layout
@@ -104,6 +106,7 @@ function FaqRow({
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
+        aria-controls={answerId}
         className="group flex w-full cursor-pointer items-center gap-4 px-4 py-4 text-left md:px-5"
       >
         <span
@@ -127,20 +130,19 @@ function FaqRow({
         </motion.span>
       </button>
 
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
-          >
-            <p className="mx-4 mb-4 rounded-sr-sm bg-sr-cream px-4 py-3 text-sm leading-relaxed text-sr-ink-2 md:mx-5 md:ml-18">
-              {item.answer}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Jawaban selalu ada di HTML supaya terbaca mesin pencari; yang tertutup dilipat dan dibuat inert. */}
+      <motion.div
+        id={answerId}
+        inert={!isOpen}
+        className="overflow-hidden"
+        initial={false}
+        animate={isOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+        transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
+      >
+        <p className="mx-4 mb-4 rounded-sr-sm bg-sr-cream px-4 py-3 text-sm leading-relaxed text-sr-ink-2 md:mx-5 md:ml-18">
+          {item.answer}
+        </p>
+      </motion.div>
     </motion.div>
   );
 }
