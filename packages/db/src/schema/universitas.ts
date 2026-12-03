@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import { integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { user } from "./user";
 
 export const universitas = pgTable(
   "universitas",
@@ -17,6 +18,11 @@ export const programStudi = pgTable("program_studi", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   nama: text().notNull(),
   passedGrade: integer("passed_grade").notNull(),
+  dayaTampung: integer("daya_tampung"),
+  peminat: integer(),
+  /** Asal dan tahun data, supaya angka yang dilihat siswa bisa dipertanggungjawabkan. */
+  sumber: text(),
+  tahun: integer(),
   univId: integer("univ_id")
     .notNull()
     .references(() => universitas.id, { onDelete: "cascade" }),
@@ -34,3 +40,14 @@ export const programStudiRelations = relations(programStudi, ({ one }) => ({
     references: [universitas.id],
   }),
 }));
+
+/** Target prodi pilihan siswa, untuk membandingkan skor try out dengan passing grade-nya. */
+export const studentTargetProdi = pgTable("student_target_prodi", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  programStudiId: integer("program_studi_id")
+    .notNull()
+    .references(() => programStudi.id, { onDelete: "cascade" }),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});

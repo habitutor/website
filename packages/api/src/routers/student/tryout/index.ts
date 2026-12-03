@@ -5,6 +5,7 @@ import { recordStreakActivity } from "../../streak/service";
 import { tryoutRepo } from "./repo";
 import { toOrpcError } from "./logic";
 import { freemiumRepo } from "./freemium-repo";
+import { getTarget, setTarget } from "./target";
 
 /**
  * Daftar tryout yang dipublish
@@ -499,4 +500,8 @@ export const studentTryoutRouter = {
     selectPembahasan: selectFreemiumPembahasan,
   },
   passingGrade: getPassingGrade,
+  target: {
+    get: getTarget,
+    set: setTarget,
+  },
 };
