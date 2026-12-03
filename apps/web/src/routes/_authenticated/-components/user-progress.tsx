@@ -84,7 +84,6 @@ const Flashcard = () => {
 
   return (
     <div className="group relative col-span-2 flex min-h-56 sr-lift flex-col overflow-hidden rounded-sr-lg sr-card-sun p-5 md:p-6">
-
       <div className="relative z-10 max-w-[60%] sm:max-w-none sm:pr-40 md:pr-48">
         <h3 className="text-2xl font-extrabold">Brain Gym</h3>
         <p className="mt-1 text-sm leading-relaxed text-sr-ink-2 md:text-base">
@@ -99,7 +98,7 @@ const Flashcard = () => {
           <p className="text-3xl font-extrabold">
             <CountUp to={session.user.flashcardStreak} />
           </p>
-          <p className="text-xs font-semibold text-sr-ink-2">hari streak</p>
+          <p className="text-xs font-semibold text-sr-ink-2">streak Brain Gym</p>
         </div>
         <div className="h-10 w-px bg-sr-ink/15" />
         <div>

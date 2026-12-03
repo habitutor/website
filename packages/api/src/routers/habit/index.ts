@@ -1,41 +1,55 @@
 import { db } from "@habitutor/db";
-import { user } from "@habitutor/db/schema/auth";
 import { contentPracticeAnswer } from "@habitutor/db/schema/content-practice-answer";
+import { userFlashcardAttempt } from "@habitutor/db/schema/flashcard";
 import { userProgress } from "@habitutor/db/schema/subtest";
-import { eq, sql } from "drizzle-orm";
+import { isAdminRole } from "@habitutor/shared/auth-domain";
+import { and, eq, gte, or } from "drizzle-orm";
 import { authed } from "../../index";
 import { startOfJakartaDay } from "./day";
+import { findNextMaterial, findNextPractice } from "./next";
 
 /**
- * Status tiga habit harian siswa (Brain Gym, materi, latihan kelas), dihitung dari data yang sudah ada.
+ * Status tiga habit harian siswa (Brain Gym, materi, latihan kelas) dan tujuan berikutnya.
  * GET /habit/today
  */
 const today = authed.route({ path: "/habit/today", method: "GET", tags: ["Habit"] }).handler(async ({ context }) => {
-  const userId = context.session.user.id;
+  const { id: userId, isPremium, role } = context.session.user;
   const start = startOfJakartaDay(new Date());
+  const hasFullAccess = Boolean(isPremium) || isAdminRole(role ?? "user");
 
-  const [row] = await db
-    .select({
-      brainGym: sql<boolean>`coalesce(${user.lastCompletedFlashcardAt} >= ${start}, false)`,
-      material: sql<boolean>`exists (
-          select 1 from ${userProgress}
-          where ${userProgress.userId} = ${userId}
-            and (${userProgress.videoCompleted} or ${userProgress.noteCompleted})
-            and ${userProgress.updatedAt} >= ${start}
-        )`,
-      practice: sql<boolean>`exists (
-          select 1 from ${contentPracticeAnswer}
-          where ${contentPracticeAnswer.userId} = ${userId} and ${contentPracticeAnswer.answeredAt} >= ${start}
-        )`,
-    })
-    .from(user)
-    .where(eq(user.id, userId))
-    .limit(1);
+  // Brain Gym dibaca dari percobaan yang dikirim, bukan penanda harian di user yang batas harinya UTC.
+  const [brainGym, material, practice, nextMaterial, nextPractice] = await Promise.all([
+    db
+      .select({ id: userFlashcardAttempt.id })
+      .from(userFlashcardAttempt)
+      .where(and(eq(userFlashcardAttempt.userId, userId), gte(userFlashcardAttempt.submittedAt, start)))
+      .limit(1),
+    db
+      .select({ id: userProgress.id })
+      .from(userProgress)
+      .where(
+        and(
+          eq(userProgress.userId, userId),
+          or(eq(userProgress.videoCompleted, true), eq(userProgress.noteCompleted, true)),
+          gte(userProgress.updatedAt, start),
+        ),
+      )
+      .limit(1),
+    db
+      .select({ questionId: contentPracticeAnswer.questionId })
+      .from(contentPracticeAnswer)
+      .where(and(eq(contentPracticeAnswer.userId, userId), gte(contentPracticeAnswer.answeredAt, start)))
+      .limit(1),
+    findNextMaterial(db, userId, hasFullAccess),
+    findNextPractice(db, userId, hasFullAccess),
+  ]);
 
   return {
-    brainGym: Boolean(row?.brainGym),
-    material: Boolean(row?.material),
-    practice: Boolean(row?.practice),
+    brainGym: brainGym.length > 0,
+    material: material.length > 0,
+    practice: practice.length > 0,
+    nextMaterial,
+    nextPractice,
   };
 });
 

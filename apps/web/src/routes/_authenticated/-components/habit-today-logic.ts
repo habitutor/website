@@ -1,53 +1,59 @@
-export type HabitStatus = { brainGym: boolean; material: boolean; practice: boolean };
+export type HabitKey = "brainGym" | "material" | "practice";
 
-export type RecentContent = {
+export type HabitTarget = {
   contentId: number;
-  contentTitle: string;
-  subtestShortName: string;
-  hasVideo: boolean;
-  hasNote: boolean;
-  hasPracticeQuestions: boolean;
+  title: string;
+  shortName: string;
+  hasVideo?: boolean;
+  review: boolean;
+};
+
+export type HabitData = Record<HabitKey, boolean> & {
+  nextMaterial?: HabitTarget | null;
+  nextPractice?: HabitTarget | null;
 };
 
 export type HabitItem = {
-  key: keyof HabitStatus;
+  key: HabitKey;
   label: string;
   /** Keterangan kecil di bawah label, misalnya judul materi yang dituju. */
-  hint?: string;
+  hint: string;
   done: boolean;
   to: string;
 };
 
-/** Tiga habit harian dan tujuan tautannya. Materi dan latihan diarahkan ke materi terakhir yang dibuka. */
-export function habitItems(status: HabitStatus, recent: RecentContent | undefined): HabitItem[] {
-  const base = recent ? `/classes/${recent.subtestShortName}/${recent.contentId}` : null;
-  const materialTab = recent?.hasVideo ? "video" : recent?.hasNote ? "notes" : null;
+const DONE_HINT = "Beres hari ini";
+const classPath = (target: HabitTarget) => `/classes/${target.shortName}/${target.contentId}`;
+
+/** Tiga habit harian dan tujuan tautannya: yang berikutnya belum dikerjakan, atau diulang kalau sudah habis. */
+export function habitItems(data: HabitData): HabitItem[] {
+  const { nextMaterial, nextPractice } = data;
 
   return [
     {
       key: "brainGym",
       label: "Brain Gym",
-      hint: "5 soal, 10 menit",
-      done: status.brainGym,
-      to: "/dashboard/flashcard",
+      hint: data.brainGym ? DONE_HINT : "5 soal, 10 menit",
+      done: data.brainGym,
+      to: data.brainGym ? "/dashboard/flashcard/result" : "/dashboard/flashcard",
     },
     {
       key: "material",
-      label: "Belajar 1 materi",
-      hint: recent?.contentTitle,
-      done: status.material,
-      to: base && materialTab ? `${base}/${materialTab}` : recent ? `/classes/${recent.subtestShortName}` : "/classes",
+      label: !data.material && nextMaterial?.review ? "Ulang 1 materi" : "Belajar 1 materi",
+      hint: data.material ? DONE_HINT : (nextMaterial?.title ?? "Pilih materi di kelas"),
+      done: data.material,
+      to: nextMaterial ? `${classPath(nextMaterial)}/${nextMaterial.hasVideo ? "video" : "notes"}` : "/classes",
     },
     {
       key: "practice",
-      label: "Kerjakan latihan soal kelas",
-      done: status.practice,
-      to:
-        base && recent?.hasPracticeQuestions
-          ? `${base}/latihan-soal`
-          : recent
-            ? `/classes/${recent.subtestShortName}`
-            : "/classes",
+      label: !data.practice && nextPractice?.review ? "Ulangi latihan" : "Latihan soal kelas",
+      hint: data.practice
+        ? DONE_HINT
+        : nextPractice?.review
+          ? "Tekan Ulangi di halaman latihan"
+          : (nextPractice?.title ?? "Pilih latihan di kelas"),
+      done: data.practice,
+      to: nextPractice ? `${classPath(nextPractice)}/latihan-soal` : "/classes",
     },
   ];
 }
