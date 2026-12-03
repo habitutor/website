@@ -30,6 +30,9 @@ import {
   TryoutCardAccess,
   useFreemiumStatus,
 } from "./-components/freemium-access";
+import { ProgressPanel } from "./-components/progress-panel";
+import { RiwayatList } from "./-components/riwayat-list";
+import { DEFAULT_TRYOUT_TAB, isTryoutTab, parseTryoutSearch, type TryoutTab } from "./-components/tryout-tab";
 
 export const Route = createFileRoute("/_authenticated/tryout/")({
   head: () => ({
@@ -39,6 +42,7 @@ export const Route = createFileRoute("/_authenticated/tryout/")({
       noIndex: true,
     }),
   }),
+  validateSearch: parseTryoutSearch,
   component: TryoutPage,
 });
 
@@ -61,7 +65,7 @@ type HistoryItem = {
   selesaiAt: Date | null;
 };
 
-type TabValue = "daftar_tryout" | "passing_grade" | "hasil";
+type TabValue = TryoutTab;
 type StatusFilter = "all" | "baru" | "berjalan" | "selesai";
 
 const TABS: { value: TabValue; label: string; short: string }[] = [
@@ -114,7 +118,12 @@ function TryoutPage() {
   const { data: historyData } = useQuery(orpc.tryout.history.queryOptions({ input: {} }));
   const history = asArray<HistoryItem>(historyData);
 
-  const [tab, setTab] = React.useState<TabValue>("daftar_tryout");
+  const tabDariUrl = Route.useSearch().tab;
+  const tab = isTryoutTab(tabDariUrl) ? tabDariUrl : DEFAULT_TRYOUT_TAB;
+  const navigate = Route.useNavigate();
+  // replace: pindah tab tidak menambah riwayat, jadi tombol back tetap keluar dari halaman try out.
+  const setTab = (value: TabValue) =>
+    navigate({ search: parseTryoutSearch({ tab: value }), replace: true, resetScroll: false });
   const finishedCount = new Set(history.filter((h) => h.status !== "berjalan").map((h) => h.tryoutId)).size;
 
   return (
@@ -755,12 +764,6 @@ function TryoutEmptyState({ title, description }: { title: string; description: 
   );
 }
 
-const HISTORY_STATUS: Record<HistoryItem["status"], { label: string; className: string }> = {
-  selesai: { label: "Selesai", className: "bg-sr-live/10 text-sr-live" },
-  berjalan: { label: "Sedang dikerjakan", className: "bg-sr-sun-100 text-sr-amber-700" },
-  expired: { label: "Waktu habis", className: "bg-sr-orange-100 text-sr-orange-700" },
-};
-
 function HistoryTabContent({ onStart }: { onStart: () => void }) {
   const { data: historyData, error, isError, isPending } = useQuery(orpc.tryout.history.queryOptions({ input: {} }));
   const history = asArray<HistoryItem>(historyData);
@@ -820,73 +823,9 @@ function HistoryTabContent({ onStart }: { onStart: () => void }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">
-      {history.map((item, index) => (
-        <motion.div
-          key={item.id}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: Math.min(index, 8) * 0.05, ease: [0.2, 0.7, 0.2, 1] }}
-        >
-          <HistoryCard history={item} />
-        </motion.div>
-      ))}
+    <div className="flex flex-col gap-5">
+      <ProgressPanel />
+      <RiwayatList history={history} />
     </div>
-  );
-}
-
-function HistoryCard({ history }: { history: HistoryItem }) {
-  const status = HISTORY_STATUS[history.status];
-  const isRunning = history.status === "berjalan";
-  const doneAt = history.selesaiAt ?? history.mulaiAt;
-
-  return (
-    <article className="group flex h-full sr-lift flex-col gap-4 rounded-sr-xl border border-sr-line bg-white p-5 shadow-sr-1">
-      <div className="flex items-start justify-between gap-3">
-        <h3
-          className="line-clamp-2 leading-snug font-extrabold text-sr-ink transition-colors group-hover:text-sr-blue-600"
-          title={history.judul}
-        >
-          {history.judul}
-        </h3>
-        <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-bold", status.className)}>
-          {status.label}
-        </span>
-      </div>
-
-      <div className="flex items-end justify-between gap-3 rounded-sr-md bg-linear-to-br from-sr-sun-100 to-sr-cream p-4">
-        {isRunning ? (
-          // Skala skor mulai dari 200, jadi skor sesi yang belum selesai belum bermakna.
-          <div>
-            <p className="text-xs font-semibold text-sr-amber-700">Skor</p>
-            <p className="text-sm leading-snug font-bold text-sr-ink-2">Muncul setelah semua subtes selesai</p>
-          </div>
-        ) : (
-          <div>
-            <p className="text-xs font-semibold text-sr-amber-700">Total skor</p>
-            <p className="text-3xl leading-none font-extrabold text-sr-ink tabular-nums">{history.totalSkor}</p>
-          </div>
-        )}
-        <p className="text-right text-xs text-sr-muted">
-          {isRunning ? "Dimulai" : "Selesai"}
-          <br />
-          <span className="font-semibold text-sr-ink-2">
-            {new Date(doneAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
-          </span>
-        </p>
-      </div>
-
-      <Button className="mt-auto w-full rounded-full" variant={isRunning ? "secondary" : "default"} asChild>
-        {isRunning ? (
-          <Link to="/tryout/$tryoutId" params={{ tryoutId: history.tryoutId }}>
-            Lanjutkan Try Out <ArrowRightIcon weight="bold" />
-          </Link>
-        ) : (
-          <Link to="/tryout/result/$sesiId" params={{ sesiId: history.id }}>
-            Lihat Hasil <ArrowRightIcon weight="bold" />
-          </Link>
-        )}
-      </Button>
-    </article>
   );
 }
