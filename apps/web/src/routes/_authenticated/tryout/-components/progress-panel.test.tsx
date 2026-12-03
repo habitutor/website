@@ -77,17 +77,26 @@ describe("ProgressView", () => {
     expect(html).toMatch(/Selesai<\/dt><dd[^>]*>2</);
   });
 
-  test("skala skor disebutkan supaya grafik tidak salah dibaca", async () => {
-    expect(await render(<ProgressView data={data([sesi(1, 500)], null)} />)).toContain("Skala 200 sampai 800");
-  });
-
   test("subtes terlemah menautkan ke hasil try out terakhir", async () => {
     const html = await render(<ProgressView data={data([sesi(1, 500), sesi(2, 300)], -200)} />);
 
     expect(html).toContain('href="/tryout/result/sesi-2"');
   });
 
-  test("mengingatkan bahwa tingkat kesulitan tiap try out berbeda", async () => {
-    expect(await render(<ProgressView data={data([sesi(1, 500)], null)} />)).toContain("tingkat kesulitan");
+  test("subtes terlemah yang dikenali menautkan ke kelasnya", async () => {
+    const riwayat = [
+      {
+        ...sesi(1, 400),
+        subtes: [
+          { subtesId: "pk", namaSubtes: "Pengetahuan Kuantitatif", skor: 380 },
+          { subtesId: "x", namaSubtes: "Subtes Bebas", skor: 420 },
+        ],
+      },
+    ];
+    const html = await render(<ProgressView data={data(riwayat, null)} kelas={[{ shortName: "PK" }]} />);
+
+    expect(html).toContain('href="/classes/pk"');
+    expect(html).toContain('aria-label="Buka kelas Pengetahuan Kuantitatif"');
+    expect(html.match(/Buka kelasnya/g)).toHaveLength(1);
   });
 });

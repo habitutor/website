@@ -9,9 +9,10 @@ import {
   tryoutSubtes,
 } from "@habitutor/db/schema/tryout";
 import { user } from "@habitutor/db/schema/user";
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { fisherYatesShuffle, hitungRataRataSkor, hitungSkorSkala, TryoutError } from "./logic";
 import { canViewFreemiumPembahasan } from "./freemium-logic";
+import { hitungPeringkat } from "./peringkat-logic";
 import { freemiumRepo } from "./freemium-repo";
 
 type SkalaTryout = { poinMaksimal: Map<string, number>; jumlahSubtes: number };
@@ -623,28 +624,39 @@ export const tryoutRepo = {
     const skala = await getSkalaTryout(db, sesi.tryoutId);
     const totalSkor = hitungTotalSkorSkala(allSubtesScores, skala);
 
-    // Hitung peringkat: bandingkan total skor skala semua sesi pada tryout yang sama
+    // Peringkat hanya di antara sesi yang sudah berakhir. Sesi yang masih berjalan skornya belum final,
+    // dan siswa yang mengulang dihitung sekali (lihat hitungPeringkat).
     const semuaSubtesTryout = await db
       .select({
         sesiId: tryoutSesi.id,
+        userId: tryoutSesi.userId,
+        mulaiAt: tryoutSesi.mulaiAt,
         subtesId: tryoutSesiSubtes.subtesId,
         skorSubtes: tryoutSesiSubtes.skorSubtes,
       })
       .from(tryoutSesi)
       .leftJoin(tryoutSesiSubtes, eq(tryoutSesi.id, tryoutSesiSubtes.sesiId))
-      .where(eq(tryoutSesi.tryoutId, sesi.tryoutId));
+      .where(and(eq(tryoutSesi.tryoutId, sesi.tryoutId), inArray(tryoutSesi.status, ["selesai", "expired"])));
 
-    const subtesPerSesi = new Map<string, Array<{ subtesId: string; skorSubtes: number | null }>>();
+    const sesiBerakhir = new Map<
+      string,
+      { userId: string; mulaiAt: Date; subtes: Array<{ subtesId: string; skorSubtes: number | null }> }
+    >();
     for (const row of semuaSubtesTryout) {
-      const daftar = subtesPerSesi.get(row.sesiId) ?? [];
-      if (row.subtesId !== null) {
-        daftar.push({ subtesId: row.subtesId, skorSubtes: row.skorSubtes });
-      }
-      subtesPerSesi.set(row.sesiId, daftar);
+      const item = sesiBerakhir.get(row.sesiId) ?? { userId: row.userId, mulaiAt: row.mulaiAt, subtes: [] };
+      if (row.subtesId !== null) item.subtes.push({ subtesId: row.subtesId, skorSubtes: row.skorSubtes });
+      sesiBerakhir.set(row.sesiId, item);
     }
 
-    const totalSemuaSesi = [...subtesPerSesi.values()].map((daftar) => hitungTotalSkorSkala(daftar, skala));
-    const ranking = totalSemuaSesi.filter((skor) => skor > totalSkor).length + 1;
+    const peserta = [...sesiBerakhir].map(([id, item]) => ({
+      sesiId: id,
+      userId: item.userId,
+      mulaiAt: item.mulaiAt,
+      totalSkor: hitungTotalSkorSkala(item.subtes, skala),
+    }));
+    const posisi = hitungPeringkat(peserta, sesiId);
+    // Dipertahankan sebagai angka untuk klien lama; sesi yang belum berakhir dibandingkan dengan peserta yang sudah.
+    const ranking = posisi?.posisi ?? peserta.filter((item) => item.totalSkor > totalSkor).length + 1;
 
     // Ambil skor per subtes dengan relasi
     const subtesScores = await db.query.tryoutSesiSubtes.findMany({
@@ -703,6 +715,7 @@ export const tryoutRepo = {
       judulTryout: sesi.tryout.judul,
       totalSkor,
       peringkat: ranking,
+      posisi,
       aksesPembahasan,
       freemium: {
         paid: Boolean(freemiumAccess?.paidAt),
