@@ -41,3 +41,9 @@ Tujuannya: siswa punya alasan membuka Habitutor setiap hari dan tahu persis apa 
 ## Diputuskan oleh builder
 - Posisi dan gaya kartu mengikuti komponen dashboard yang ada.
 - Teks persis di kartu, onboarding, dan landing.
+
+## Revisi 3 Des (disetujui pengguna)
+- Kartu tidak menampilkan streak (sudah ada di ikon api header). Isinya hanya misi: progress bar dan 3 langkah.
+- Kartu besar Brain Gym di "Progres belajar" dilebur ke langkah Brain Gym (menampilkan total skor). Kartu besarnya baru muncul kalau `/habit/today` gagal dimuat.
+- Checklist mengarah ke materi dan latihan berikutnya yang belum selesai; kalau habis, ditawarkan untuk diulang.
+- Data habit diambil ulang saat dashboard dibuka, bukan saat pindah tab.

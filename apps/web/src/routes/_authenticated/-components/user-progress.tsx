@@ -3,10 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { CountUp } from "@/routes/-home/motion-bits";
+import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
+import { habitTodayOptions } from "./habit-today-query";
 import { Accent, SectionCard } from "./section-card";
 
 export const UserProgress = () => {
+  // Brain Gym sudah ada di kartu habit; kartu besarnya baru tampil kalau kartu habit tidak bisa dimuat.
+  const habit = useQuery(habitTodayOptions());
+
   return (
     <SectionCard
       title={
@@ -15,8 +20,8 @@ export const UserProgress = () => {
         </>
       }
     >
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        <Flashcard />
+      <div className={cn("grid grid-cols-2 gap-3 md:gap-4", habit.isError && "lg:grid-cols-4")}>
+        {habit.isError && <Flashcard />}
         <Material />
         <Tryout />
       </div>

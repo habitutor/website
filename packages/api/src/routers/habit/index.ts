@@ -3,7 +3,7 @@ import { contentPracticeAnswer } from "@habitutor/db/schema/content-practice-ans
 import { userFlashcardAttempt } from "@habitutor/db/schema/flashcard";
 import { userProgress } from "@habitutor/db/schema/subtest";
 import { isAdminRole } from "@habitutor/shared/auth-domain";
-import { and, eq, gte, or } from "drizzle-orm";
+import { and, eq, gte, isNull, or } from "drizzle-orm";
 import { authed } from "../../index";
 import { startOfJakartaDay } from "./day";
 import { findNextMaterial, findNextPractice } from "./next";
@@ -38,7 +38,14 @@ const today = authed.route({ path: "/habit/today", method: "GET", tags: ["Habit"
     db
       .select({ questionId: contentPracticeAnswer.questionId })
       .from(contentPracticeAnswer)
-      .where(and(eq(contentPracticeAnswer.userId, userId), gte(contentPracticeAnswer.answeredAt, start)))
+      // Hanya percobaan yang masih berjalan, supaya memakai index parsial (user, materi, soal).
+      .where(
+        and(
+          eq(contentPracticeAnswer.userId, userId),
+          isNull(contentPracticeAnswer.archivedAt),
+          gte(contentPracticeAnswer.answeredAt, start),
+        ),
+      )
       .limit(1),
     findNextMaterial(db, userId, hasFullAccess),
     findNextPractice(db, userId, hasFullAccess),
