@@ -71,6 +71,21 @@ describe("RiwayatView", () => {
     expect(html).toContain(">401<");
   });
 
+  test("seluruh baris try out selesai adalah satu tautan, termasuk skornya", async () => {
+    const html = await render(<RiwayatView rows={susunRiwayat([item(1)], new Map([["sesi-1", 1]]))} />);
+    const tautan = html.match(/<a [^>]*href="\/tryout\/result\/sesi-1"[^>]*>(.*?)<\/a>/)?.[1] ?? "";
+
+    expect(tautan).toContain("Try Out 1");
+    expect(tautan).toContain(">401<");
+    expect(html.match(/href="\/tryout\/result\/sesi-1"/g)).toHaveLength(1);
+  });
+
+  test("tautan baris punya nama yang jelas untuk pembaca layar", async () => {
+    const html = await render(<RiwayatView rows={susunRiwayat([item(1, "expired")], new Map())} />);
+
+    expect(html).toContain('aria-label="Lihat hasil Try Out 1, skor 401, waktu habis"');
+  });
+
   test("try out yang belum selesai punya tombol lanjutkan, bukan skor", async () => {
     const html = await render(<RiwayatView rows={susunRiwayat([item(5, "berjalan")], new Map())} />);
 
