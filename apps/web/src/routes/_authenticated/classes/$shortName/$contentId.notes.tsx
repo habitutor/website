@@ -4,8 +4,10 @@ import { Image } from "@unpic/react";
 import { useEffect } from "react";
 import { TiptapRenderer } from "@/components/tiptap/renderer";
 import { orpc } from "@/utils/orpc";
+import { classPageMeta } from "@/lib/class-page-meta";
 
 export const Route = createFileRoute("/_authenticated/classes/$shortName/$contentId/notes")({
+  head: ({ params }) => ({ meta: classPageMeta(params.shortName, "Catatan") }),
   component: RouteComponent,
 });
 

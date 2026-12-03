@@ -9,8 +9,10 @@ import { Container } from "@/components/ui/container";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
+import { classPageMeta } from "@/lib/class-page-meta";
 
 export const Route = createFileRoute("/_authenticated/classes/$shortName/$contentId")({
+  head: ({ params }) => ({ meta: classPageMeta(params.shortName, "Materi") }),
   component: RouteComponent,
 });
 

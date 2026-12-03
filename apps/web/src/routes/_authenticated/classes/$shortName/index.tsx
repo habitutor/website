@@ -9,8 +9,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
+import { classPageMeta } from "@/lib/class-page-meta";
 
 export const Route = createFileRoute("/_authenticated/classes/$shortName/")({
+  head: ({ params }) => ({ meta: classPageMeta(params.shortName, "Kelas") }),
   params: {
     parse: (raw) => ({
       shortName: raw.shortName?.toLowerCase(),

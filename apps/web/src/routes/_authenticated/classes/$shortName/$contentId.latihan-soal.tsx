@@ -4,8 +4,10 @@ import { Image } from "@unpic/react";
 import { InteractivePractice } from "@/components/classes/interactive-practice";
 import { PracticeQuestionHeader } from "@/components/classes/practice";
 import { orpc } from "@/utils/orpc";
+import { classPageMeta } from "@/lib/class-page-meta";
 
 export const Route = createFileRoute("/_authenticated/classes/$shortName/$contentId/latihan-soal")({
+  head: ({ params }) => ({ meta: classPageMeta(params.shortName, "Latihan Soal") }),
   component: RouteComponent,
 });
 

@@ -7,8 +7,10 @@ import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import YouTubePlayer, { youtubeWatchUrl } from "@/components/media/youtube-player";
 import { orpc } from "@/utils/orpc";
 import { extractYouTubeId } from "@habitutor/shared/youtube";
+import { classPageMeta } from "@/lib/class-page-meta";
 
 export const Route = createFileRoute("/_authenticated/classes/$shortName/$contentId/video")({
+  head: ({ params }) => ({ meta: classPageMeta(params.shortName, "Video") }),
   component: RouteComponent,
 });
 
