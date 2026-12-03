@@ -261,7 +261,6 @@ function ProofStrip() {
         className="sr-sheen relative inline-flex shrink-0 sr-action items-center gap-2 rounded-full sr-card-sun px-6 py-3 text-sm font-bold md:text-base"
       >
         Jadi Cerita Berikutnya
-        <ArrowRightIcon weight="bold" />
       </Link>
     </motion.div>
   );

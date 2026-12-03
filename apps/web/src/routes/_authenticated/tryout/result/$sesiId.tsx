@@ -245,9 +245,7 @@ function TryoutResultPage() {
             <Link to="/tryout">Daftar Try Out</Link>
           </Button>
           <Button className="rounded-full" asChild>
-            <Link to="/classes">
-              Belajar di Kelas <ArrowRightIcon weight="bold" />
-            </Link>
+            <Link to="/classes">Belajar di Kelas</Link>
           </Button>
         </div>
       </div>

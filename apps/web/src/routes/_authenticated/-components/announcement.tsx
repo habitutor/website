@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CaretDownIcon, LightbulbFilamentIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, LightbulbFilamentIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -99,7 +99,7 @@ export const Announcement = () => {
                       href={primaryCta}
                       {...(primaryCta.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                     >
-                      {primaryAnnouncement.ctaLabel || "Selengkapnya"} <ArrowRightIcon weight="bold" />
+                      {primaryAnnouncement.ctaLabel || "Buka tautan"}
                     </a>
                   </Button>
                 )}
@@ -127,9 +127,7 @@ export const Announcement = () => {
             </p>
           </div>
           <Button variant="secondary" className="sr-sheen relative z-10 mt-auto w-fit rounded-full" asChild>
-            <Link to={CTA_LINK}>
-              {CTA_LABEL} <ArrowRightIcon weight="bold" />
-            </Link>
+            <Link to={CTA_LINK}>{CTA_LABEL}</Link>
           </Button>
           <img
             src="/avatar/avatar-premium.webp"

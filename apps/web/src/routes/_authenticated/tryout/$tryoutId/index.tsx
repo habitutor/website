@@ -1,6 +1,4 @@
 import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
   BookOpenIcon,
   CheckCircleIcon,
   ClockIcon,
@@ -104,7 +102,7 @@ function TryoutDetailPage() {
             onClick={() => startMutation.mutate({ tryoutId })}
             disabled={startDisabled}
           >
-            {startLabel} <ArrowRightIcon weight="bold" />
+            {startLabel}
           </Button>
           <motion.img
             src="/avatar/subtest/tka.webp"
@@ -169,7 +167,7 @@ function TryoutDetailPage() {
               to="/premium"
               className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-sr-blue-600 hover:underline"
             >
-              Mau pembahasan lengkap? Lihat Try Out Premium <ArrowUpRightIcon weight="bold" className="size-4" />
+              Mau pembahasan lengkap? Lihat Try Out Premium
             </Link>
           )}
         </section>
@@ -219,7 +217,7 @@ function TryoutDetailPage() {
             onClick={() => startMutation.mutate({ tryoutId })}
             disabled={startDisabled}
           >
-            {startLabel} <ArrowRightIcon weight="bold" />
+            {startLabel}
           </Button>
         </div>
       )}

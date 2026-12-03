@@ -1,5 +1,4 @@
 import {
-  ArrowRightIcon,
   BookOpenIcon,
   CaretDownIcon,
   CaretLeftIcon,
@@ -431,7 +430,7 @@ function TryoutCard({
               </Button>
               <Button className="rounded-full" asChild>
                 <Link to="/tryout/result/$sesiId" params={{ sesiId: progress.session.id }}>
-                  Lihat Hasil <ArrowRightIcon weight="bold" />
+                  Lihat Hasil
                 </Link>
               </Button>
             </div>
@@ -442,8 +441,7 @@ function TryoutCard({
           ) : (
             <Button className="sr-sheen w-full rounded-full" asChild>
               <Link to="/tryout/$tryoutId" params={{ tryoutId: tryout.id }}>
-                {progress.status === "berjalan" ? "Lanjutkan Try Out" : "Lihat & Mulai"}{" "}
-                <ArrowRightIcon weight="bold" />
+                {progress.status === "berjalan" ? "Lanjutkan Try Out" : "Lihat & Mulai"}
               </Link>
             </Button>
           )}
@@ -804,7 +802,7 @@ function HistoryTabContent({ onStart }: { onStart: () => void }) {
               <p className="mt-1 text-xl font-extrabold">Mulai try out sekarang</p>
             </div>
             <Button variant="darkBlue" onClick={onStart} className="relative w-fit rounded-full">
-              Pilih Try Out <ArrowRightIcon weight="bold" />
+              Pilih Try Out
             </Button>
           </div>
           <div className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-sr-xl sr-card-blue p-5 md:p-6">
@@ -815,9 +813,7 @@ function HistoryTabContent({ onStart }: { onStart: () => void }) {
               <p className="mt-1 text-xl font-extrabold">Buka pembahasan lengkap</p>
             </div>
             <Button variant="secondary" className="relative w-fit rounded-full" asChild>
-              <Link to="/premium">
-                Lihat Premium <ArrowRightIcon weight="bold" />
-              </Link>
+              <Link to="/premium">Lihat Premium</Link>
             </Button>
           </div>
         </div>

@@ -1,5 +1,4 @@
 import {
-  ArrowRightIcon,
   ArrowSquareOutIcon,
   CheckCircleIcon,
   CopyIcon,
@@ -285,7 +284,7 @@ function ProofSlot({
         "group flex cursor-pointer items-center gap-3 rounded-sr-md border-2 border-dashed p-2.5 text-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-sr-blue-300",
         preview
           ? "border-sr-live/50 bg-white"
-          : "border-sr-blue-200 bg-sr-blue-50/40 hover:border-sr-blue-400 hover:bg-sr-blue-50",
+          : "hover:border-sr-blue-400 border-sr-blue-200 bg-sr-blue-50/40 hover:bg-sr-blue-50",
       )}
     >
       {preview ? (
@@ -475,7 +474,7 @@ export function FreemiumRequirementsDialog({
                     transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
                     className={cn(
                       "h-full rounded-full",
-                      allPicked ? "bg-sr-live" : "bg-linear-to-r from-sr-blue-400 to-sr-blue-600",
+                      allPicked ? "bg-sr-live" : "from-sr-blue-400 bg-linear-to-r to-sr-blue-600",
                     )}
                   />
                 </div>
@@ -740,7 +739,7 @@ export function FreemiumAccessPanel({ status }: { status: FreemiumStatus }) {
               to="/premium"
               className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-sr-blue-600 transition-colors hover:text-sr-blue-700 hover:underline sm:text-sm"
             >
-              Lihat Paket Premium <ArrowRightIcon weight="bold" className="size-3.5" />
+              Lihat Paket Premium
             </Link>
           </div>
         </section>

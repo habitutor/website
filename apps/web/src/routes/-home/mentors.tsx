@@ -164,7 +164,6 @@ function MentorBack({ mentor }: { mentor: Mentor }) {
           className="inline-flex sr-action items-center gap-1 rounded-full sr-card-sun px-3 py-1.5 text-xs font-bold"
         >
           Belajar bareng
-          <ArrowRightIcon weight="bold" />
         </Link>
         <span className="flex items-center gap-1 text-[11px] text-white/80">
           <ArrowArcLeftIcon weight="bold" className="size-3.5" />

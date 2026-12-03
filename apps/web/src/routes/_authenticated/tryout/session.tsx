@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -78,7 +78,7 @@ function TryoutSessionPage() {
             onClick={() => startMutation.mutate({ tryoutId: DEFAULT_TRYOUT_ID })}
             disabled={startMutation.isPending || !DEFAULT_TRYOUT_ID}
           >
-            {startMutation.isPending ? "Memulai..." : "Mulai Sekarang"} <ArrowRightIcon weight="bold" />
+            {startMutation.isPending ? "Memulai..." : "Kerjakan Try Out"}
           </Button>
         </div>
       </div>

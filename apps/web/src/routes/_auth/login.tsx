@@ -1,4 +1,4 @@
-import { ArrowRightIcon, GoogleLogoIcon } from "@phosphor-icons/react";
+import { GoogleLogoIcon } from "@phosphor-icons/react";
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -205,9 +205,6 @@ function SignInForm({ onPasswordFocusChange }: { onPasswordFocusChange: (focused
                   disabled={!state.canSubmit || state.isSubmitting}
                 >
                   {state.isSubmitting ? "Memuat..." : "Masuk"}
-                  {!state.isSubmitting && (
-                    <ArrowRightIcon weight="bold" className="transition-transform group-hover:translate-x-1" />
-                  )}
                 </Button>
               )}
             </form.Subscribe>
