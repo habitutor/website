@@ -1,5 +1,4 @@
 import {
-  ArrowRightIcon,
   ArrowSquareOutIcon,
   CalendarBlankIcon,
   CaretLeftIcon,
@@ -380,9 +379,7 @@ function LockedState() {
             ))}
           </ul>
           <Button className="sr-sheen mt-5 rounded-full" asChild>
-            <Link to="/premium">
-              Lihat Paket Premium <ArrowRightIcon weight="bold" />
-            </Link>
+            <Link to="/premium">Lihat Paket Premium</Link>
           </Button>
         </div>
       </div>

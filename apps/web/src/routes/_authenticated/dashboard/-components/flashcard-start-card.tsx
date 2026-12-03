@@ -1,5 +1,5 @@
 import { isDefinedError } from "@orpc/client";
-import { ArrowRightIcon, LightningIcon, TrophyIcon } from "@phosphor-icons/react";
+import { LightningIcon, TrophyIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -51,7 +51,6 @@ export function FlashcardStartCard() {
 
       {/* Di HP maskot mengintip dari bawah teks; mulai sm duduk di kanan, sama seperti header halaman lain. */}
       <div className="relative overflow-hidden rounded-sr-xl sr-card-sun px-5 pt-6 pb-40 sm:px-8 sm:py-9 sm:pr-72 lg:px-10 lg:py-11 lg:pr-96">
-
         <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-sr-ink">
           <LightningIcon weight="fill" className="size-4 text-sr-orange-500" /> Latihan otak harian
         </span>
@@ -68,7 +67,7 @@ export function FlashcardStartCard() {
           }}
           disabled={startMutation.isPending}
         >
-          {startMutation.isPending ? "Menyiapkan..." : "Mulai Sekarang"} <ArrowRightIcon weight="bold" />
+          {startMutation.isPending ? "Menyiapkan..." : "Mulai Brain Gym"}
         </Button>
 
         <img

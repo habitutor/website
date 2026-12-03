@@ -1,5 +1,4 @@
 import {
-  ArrowRightIcon,
   BooksIcon,
   ChalkboardTeacherIcon,
   CrownIcon,
@@ -113,9 +112,7 @@ export function HeaderDashboard({ session }: { session: typeof authClient.$Infer
               Dapatkan Semua Fitur dan Akses
             </span>
             <Button variant="secondary" size="sm" className="sr-sheen relative" asChild>
-              <Link to="/premium">
-                Premium Sekarang <ArrowRightIcon weight="bold" />
-              </Link>
+              <Link to="/premium">Premium Sekarang</Link>
             </Button>
           </div>
         )}

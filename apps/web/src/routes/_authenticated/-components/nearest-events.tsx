@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CalendarBlankIcon, ClockIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, ClockIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -33,9 +33,7 @@ export function NearestEvents() {
       action={
         // Bentuknya sama dengan tombol di Kelas terakhirmu dan Live Class.
         <Button asChild className="shrink-0 rounded-full">
-          <Link to="/ptntour">
-            Lihat semua <ArrowRightIcon weight="bold" />
-          </Link>
+          <Link to="/ptntour">Lihat semua</Link>
         </Button>
       }
     >
@@ -97,7 +95,6 @@ export function NearestEvents() {
                           : status.key === "full"
                             ? "Kuota penuh"
                             : "Daftar Gratis"}
-                  <ArrowRightIcon weight="bold" />
                 </span>
               </div>
             </Link>

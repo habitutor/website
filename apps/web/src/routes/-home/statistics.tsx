@@ -313,7 +313,6 @@ function ChainBreakBanner() {
           className="group sr-sheen mt-2 inline-flex sr-action items-center gap-2 rounded-full sr-card-sun px-6 py-3 text-sm font-bold md:text-base"
         >
           Bangun Fondasimu Sekarang
-          <ArrowRightIcon weight="bold" className="transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
       </div>
     </motion.div>

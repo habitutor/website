@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
@@ -40,9 +40,7 @@ function useNow(intervalMs: number) {
 function ScheduleLink({ className }: { className?: string }) {
   return (
     <Button className={cn("shrink-0 rounded-full", className)} asChild>
-      <Link to="/live-class">
-        Lihat jadwal <ArrowRightIcon weight="bold" />
-      </Link>
+      <Link to="/live-class">Lihat jadwal</Link>
     </Button>
   );
 }

@@ -1,4 +1,4 @@
-import { ArrowRightIcon, TargetIcon } from "@phosphor-icons/react";
+import { TargetIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -122,7 +122,7 @@ export function TargetCard({ universities, onStartTryout }: { universities: Univ
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-sr-md bg-sr-blue-50 px-4 py-3 text-sm text-sr-ink">
           <span>Kerjakan try out UTBK dulu untuk melihat selisih skormu.</span>
           <Button size="sm" onClick={onStartTryout}>
-            Lihat try out <ArrowRightIcon className="ml-1" />
+            Lihat try out
           </Button>
         </div>
       )}

@@ -30,7 +30,7 @@ function CheckBadge() {
 }
 
 function PricingFeature({ feature }: { feature: string }) {
-  if (feature !== "TKA INTENSIF — Modul, latihan soal, dan 40+ live class TKA wajib dan pilihan") return feature;
+  if (feature !== "TKA INTENSIF: Modul, latihan soal, dan 40+ live class TKA wajib dan pilihan") return feature;
 
   return <>40+ live class TKA wajib dan pilihan</>;
 }
