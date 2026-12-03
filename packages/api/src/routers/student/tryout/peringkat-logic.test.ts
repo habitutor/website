@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { hitungPeringkat, type SesiPeserta } from "./peringkat-logic";
 
-const sesi = (sesiId: string, userId: string, totalSkor: number, hari = 1): SesiPeserta => ({
+const sesi = (sesiId: string, userId: string, totalSkor: number, hari = 1, adaJawaban = true): SesiPeserta => ({
   sesiId,
   userId,
   totalSkor,
+  adaJawaban,
   mulaiAt: new Date(Date.UTC(2026, 10, hari)),
 });
 
@@ -65,6 +66,28 @@ describe("hitungPeringkat", () => {
   test("peserta terlalu sedikit tidak diberi persentil", () => {
     expect(hitungPeringkat(banyakPeserta(9), "s1")?.persenTeratas).toBeNull();
     expect(hitungPeringkat(banyakPeserta(10), "s1")?.persenTeratas).toBe(10);
+  });
+
+  test("percobaan kosong tidak ikut menjadi peserta", () => {
+    const daftar = [sesi("a", "u1", 600), sesi("kosong", "u2", 200, 1, false), sesi("b", "u3", 500)];
+
+    expect(hitungPeringkat(daftar, "b")).toMatchObject({ posisi: 2, jumlahPeserta: 2 });
+  });
+
+  test("percobaan pertama yang dihitung adalah yang benar-benar dikerjakan", () => {
+    const daftar = [
+      sesi("ditinggal", "u1", 200, 1, false),
+      sesi("dikerjakan", "u1", 540, 2),
+      sesi("ulang", "u1", 690, 3),
+      sesi("lain", "u2", 600, 1),
+    ];
+
+    expect(hitungPeringkat(daftar, "ulang")).toMatchObject({ posisi: 2, skorAcuan: 540, dariPercobaanPertama: false });
+    expect(hitungPeringkat(daftar, "dikerjakan")).toMatchObject({ posisi: 2, dariPercobaanPertama: true });
+  });
+
+  test("percobaan kosong itu sendiri tidak punya peringkat", () => {
+    expect(hitungPeringkat([sesi("kosong", "u1", 200, 1, false), sesi("b", "u2", 500)], "kosong")).toBeNull();
   });
 
   test("percobaan pertama ditentukan oleh waktu mulai, bukan urutan data", () => {

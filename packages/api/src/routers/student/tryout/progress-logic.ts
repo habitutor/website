@@ -4,6 +4,8 @@ const JUMLAH_SUBTES_TERLEMAH = 3;
 
 export type SesiSelesai = {
   sesiId: string;
+  /** Minimal satu soal dijawab. Percobaan yang dibuka lalu ditinggal tidak dianggap hasil. */
+  adaJawaban: boolean;
   tryoutId: string;
   judul: string;
   waktu: Date;
@@ -17,7 +19,7 @@ export type SesiSelesai = {
   }>;
 };
 
-function nilaiSesi({ subtes, jumlahSubtes, ...sesi }: SesiSelesai) {
+function nilaiSesi({ subtes, jumlahSubtes, adaJawaban: _adaJawaban, ...sesi }: SesiSelesai) {
   const skorSubtes = [...subtes]
     .sort((a, b) => a.urutan - b.urutan)
     .map((item) => ({
@@ -41,7 +43,11 @@ function nilaiSesi({ subtes, jumlahSubtes, ...sesi }: SesiSelesai) {
  * Rumus skor sengaja memakai fungsi yang sama dengan halaman hasil, supaya angkanya tidak pernah berbeda.
  */
 export function susunPerkembangan(daftarSesi: SesiSelesai[]) {
-  const riwayat = daftarSesi.map(nilaiSesi).sort((a, b) => a.waktu.getTime() - b.waktu.getTime());
+  // Percobaan kosong bernilai 200 bukan karena kemampuan siswa, jadi tidak boleh menarik grafik dan ringkasan.
+  const riwayat = daftarSesi
+    .filter((sesi) => sesi.adaJawaban)
+    .map(nilaiSesi)
+    .sort((a, b) => a.waktu.getTime() - b.waktu.getTime());
   const terakhir = riwayat.at(-1);
   const sebelumnya = riwayat.at(-2);
 
@@ -61,5 +67,6 @@ export function susunPerkembangan(daftarSesi: SesiSelesai[]) {
       .filter((item) => item.skor < SKOR_MAKSIMUM)
       .sort((a, b) => a.skor - b.skor)
       .slice(0, JUMLAH_SUBTES_TERLEMAH),
+    kosong: daftarSesi.filter((sesi) => !sesi.adaJawaban).map((sesi) => sesi.sesiId),
   };
 }

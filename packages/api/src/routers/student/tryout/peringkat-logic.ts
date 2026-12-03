@@ -1,7 +1,8 @@
 /** Di bawah jumlah ini persentil tidak bermakna ("masuk 34% teratas" dari 3 orang). */
 export const MIN_PESERTA_PERSENTIL = 10;
 
-export type SesiPeserta = { sesiId: string; userId: string; mulaiAt: Date; totalSkor: number };
+/** adaJawaban: minimal satu soal dijawab. Percobaan yang dibuka lalu ditinggal tidak dianggap mengerjakan. */
+export type SesiPeserta = { sesiId: string; userId: string; mulaiAt: Date; totalSkor: number; adaJawaban: boolean };
 
 const lebihAwal = (a: SesiPeserta, b: SesiPeserta) =>
   a.mulaiAt.getTime() - b.mulaiAt.getTime() || a.sesiId.localeCompare(b.sesiId);
@@ -9,13 +10,15 @@ const lebihAwal = (a: SesiPeserta, b: SesiPeserta) =>
 /**
  * Peringkat satu sesi di antara sesi yang SUDAH berakhir pada try out yang sama.
  *
- * - Satu siswa dihitung sekali, memakai percobaan pertamanya: percobaan ulang sudah tahu soal dan pembahasan.
+ * - Percobaan tanpa satu pun jawaban diabaikan: tidak jadi peserta dan tidak dianggap percobaan pertama.
+ * - Satu siswa dihitung sekali, memakai percobaan pertama yang dikerjakan: percobaan ulang sudah tahu soal.
  * - Skor sama mendapat posisi sama (1, 1, 3).
  * - Persentil hanya diberikan untuk setengah teratas, supaya angka kecil tidak membuat siswa minder.
  *
- * Mengembalikan null kalau sesi itu belum berakhir.
+ * Mengembalikan null kalau sesi itu belum berakhir atau tidak ada jawabannya.
  */
-export function hitungPeringkat(sesiBerakhir: SesiPeserta[], sesiId: string) {
+export function hitungPeringkat(semuaSesiBerakhir: SesiPeserta[], sesiId: string) {
+  const sesiBerakhir = semuaSesiBerakhir.filter((sesi) => sesi.adaJawaban);
   if (!sesiBerakhir.some((sesi) => sesi.sesiId === sesiId)) return null;
 
   const pertamaPerSiswa = new Map<string, SesiPeserta>();
