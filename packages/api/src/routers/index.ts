@@ -37,6 +37,7 @@ import { profileRouter } from "./profile";
 import { recordingRouter } from "./recording";
 import { referralRouter } from "./referral";
 import { socialRouter } from "./social";
+import { habitRouter } from "./habit";
 import { streakRouter } from "./streak";
 import { studentTryoutRouter } from "./student/tryout";
 import { subtestRouter } from "./subtest";
@@ -148,6 +149,7 @@ export const appRouter: {
   referral: typeof referralRouter;
   affiliate: typeof affiliateRouter;
   streak: typeof streakRouter;
+  habit: typeof habitRouter;
   notification: typeof notificationRouter;
   recording: typeof recordingRouter;
   liveClass: typeof liveClassRouter;
@@ -167,6 +169,7 @@ export const appRouter: {
   referral: referralRouter,
   affiliate: affiliateRouter,
   streak: streakRouter,
+  habit: habitRouter,
   notification: notificationRouter,
   recording: recordingRouter,
   liveClass: liveClassRouter,

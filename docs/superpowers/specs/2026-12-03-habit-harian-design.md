@@ -1,0 +1,43 @@
+# Habit Harian — rancangan singkat
+
+Tanggal: 3 Des 2026 · Brief Fase 1 poin 6 ("tekankan fitur habit")
+
+## Kenapa
+Brief CMO meminta streak, Brain Gym, dan program habit dikemas jadi satu "sistem habit" sebagai pembeda Habitutor, tampil di dashboard, onboarding, dan landing page. Yang ada di web baru streak (dengan 3 penyelamat streak) dan Brain Gym. Reading Habits dan Mabok Vocab hanya program di komunitas, bukan fitur aplikasi.
+
+Tujuannya: siswa punya alasan membuka Habitutor setiap hari dan tahu persis apa yang dikerjakan hari itu.
+
+## Pendekatan
+- A. Kemas ulang tampilan saja: satu kartu streak dan Brain Gym, copy landing dan onboarding. Murah, tapi tidak memberi arahan harian.
+- **B. A + checklist Habit Harian (dipilih).** Status dihitung dari data yang sudah ada, tanpa migrasi. Jadi fondasi untuk "misi harian" di Januari.
+- C. Misi harian personal dari target PTN dan subtes terlemah, penyelamat streak didapat dari misi. Butuh tabel baru, dijadwalkan Fase 2.
+
+## Yang dibuat
+1. **Kartu Habit Harian** di dashboard, di atas "Progres belajar":
+   - streak, penyelamat streak tersisa, dan 7 hari minggu ini (dari `GET /streak`)
+   - checklist 3 habit, tiap baris bisa diklik ke tempatnya:
+     - Brain Gym hari ini → `/dashboard/flashcard`
+     - Belajar 1 materi → materi terakhir yang dibuka (`subtest.content.recent`), kalau belum ada ke `/classes`
+     - Kerjakan latihan soal kelas → latihan materi yang sama
+   - hitungan "x/3" dan pesan singkat saat semuanya selesai
+2. **Endpoint `GET /habit/today`** (authed), batas hari Asia/Jakarta seperti streak:
+   - Brain Gym: `user.last_completed_flashcard_at` hari ini
+   - Materi: ada `user_progress` dengan video atau catatan selesai yang `updated_at`-nya hari ini
+   - Latihan: ada `content_practice_answer` dengan `answered_at` hari ini
+3. **Onboarding**: satu layar penjelasan cara kerja habit, setelah pertanyaan profil. Tidak menambah isian.
+4. **Landing page**: bagian fitur menyebut sistem habit (streak, penyelamat streak, Brain Gym, Habit Harian). Reading Habits dan Mabok Vocab ditulis sebagai program di komunitas WA/Discord.
+
+## Bukan bagian ini
+- Misi personal, streak freeze yang didapat dari misi, liga, notifikasi (Fase 2)
+- Fitur Reading Habits / Mabok Vocab di aplikasi
+- Perubahan aturan streak
+
+## Batasan
+- Tanpa migrasi; deploy web dan API.
+- Hari mengikuti Asia/Jakarta, sama dengan streak.
+- "Materi" ikut terhitung kalau siswa membuka ulang materi yang sudah selesai hari ini; diterima, karena tetap aktivitas belajar.
+- Kalau API belum berganti saat deploy, kartu disembunyikan, dashboard tetap jalan.
+
+## Diputuskan oleh builder
+- Posisi dan gaya kartu mengikuti komponen dashboard yang ada.
+- Teks persis di kartu, onboarding, dan landing.
