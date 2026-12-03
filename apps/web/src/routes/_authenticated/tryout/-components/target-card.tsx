@@ -20,7 +20,8 @@ export function TargetCard({ universities, onStartTryout }: { universities: Univ
   const queryClient = useQueryClient();
   // Tanpa retry: kalau API belum mendukung target (misalnya saat deploy belum selesai), kartu langsung disembunyikan.
   const target = useQuery({ ...orpc.tryout.target.get.queryOptions(), retry: false });
-  const history = useQuery(orpc.tryout.history.queryOptions({ input: {} }));
+  // Sumber skor sama dengan grafik perkembangan di tab Hasil, supaya angkanya tidak pernah berbeda.
+  const progress = useQuery(orpc.tryout.progress.queryOptions());
   const profile = useQuery(orpc.profile.me.queryOptions());
   const [editing, setEditing] = useState(false);
 
@@ -68,7 +69,14 @@ export function TargetCard({ universities, onStartTryout }: { universities: Univ
     );
   }
 
-  const mine = recentUtbkScore(Array.isArray(history.data) ? history.data : []);
+  const mine = recentUtbkScore(
+    (progress.data?.riwayat ?? []).map((sesi) => ({
+      judul: sesi.judul,
+      totalSkor: sesi.totalSkor,
+      status: "selesai",
+      mulaiAt: sesi.waktu,
+    })),
+  );
   const result = mine ? compareWithTarget(mine.score, shown.passedGrade) : null;
 
   return (

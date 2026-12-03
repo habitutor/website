@@ -147,7 +147,7 @@ function TryoutResultPage() {
   // === TAMPILAN UTAMA (RINGKASAN & DAFTAR SUBTES) ===
   return (
     <div className="flex w-full flex-col gap-6 pb-12">
-      <BackButton to="/tryout" className="w-fit" />
+      <BackButton to="/tryout" search={{ tab: "hasil" }} className="w-fit" />
 
       <div className="relative overflow-hidden rounded-sr-xl sr-card-blue px-5 pt-6 pb-40 sm:px-8 sm:py-9 sm:pr-72 lg:px-10 lg:pr-96">
         <div className="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full bg-white/8" />
@@ -171,10 +171,11 @@ function TryoutResultPage() {
         />
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <ResultStat icon={<ListNumbersIcon weight="fill" />} value={result.skorPerSubtes.length} label="Subtes" />
         <ResultStat icon={<ClockIcon weight="fill" />} value={totalDurasi} label="Menit" />
         <ResultStat
+          className="col-span-2 sm:col-span-1"
           icon={<TrophyIcon weight="fill" />}
           value={bestSubtes?.skor ?? 0}
           label={bestSubtes ? `Terbaik: ${bestSubtes.namaSubtes}` : "Skor terbaik"}
@@ -252,15 +253,30 @@ function TryoutResultPage() {
   );
 }
 
-function ResultStat({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
+function ResultStat({
+  icon,
+  value,
+  label,
+  className,
+}: {
+  icon: React.ReactNode;
+  value: number;
+  label: string;
+  className?: string;
+}) {
   return (
-    <div className="flex min-w-0 flex-col items-center rounded-sr-xl border border-sr-line bg-white px-2 py-3 text-center shadow-sr-1 sm:flex-row sm:gap-3 sm:px-4 sm:text-left [&_svg]:size-5 [&_svg]:text-sr-blue-600">
+    <div
+      className={cn(
+        "flex min-w-0 flex-col items-center rounded-sr-xl border border-sr-line bg-white px-2 py-3 text-center shadow-sr-1 sm:flex-row sm:gap-3 sm:px-4 sm:text-left [&_svg]:size-5 [&_svg]:text-sr-blue-600",
+        className,
+      )}
+    >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sr-blue-50">{icon}</span>
       <div className="mt-1 min-w-0 sm:mt-0">
         <p className="text-xl leading-none font-extrabold text-sr-ink tabular-nums sm:text-2xl">
           {Number.isInteger(value) ? <CountUp to={value} duration={1.2} /> : value}
         </p>
-        <p className="line-clamp-2 text-xs font-semibold text-sr-muted">{label}</p>
+        <p className="text-xs font-semibold break-words text-sr-muted">{label}</p>
       </div>
     </div>
   );

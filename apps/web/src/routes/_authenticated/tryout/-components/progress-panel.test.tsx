@@ -1,0 +1,93 @@
+import { describe, expect, test } from "bun:test";
+import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { type Progress, ProgressView } from "./progress-panel";
+
+async function render(node: ReactNode) {
+  const router = createRouter({
+    routeTree: createRootRoute({ component: () => node }),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+  await router.load();
+  return renderToStaticMarkup(<RouterProvider router={router} />).replaceAll("<!-- -->", "");
+}
+
+const sesi = (n: number, totalSkor: number) => ({
+  sesiId: `sesi-${n}`,
+  tryoutId: `to-${n}`,
+  judul: `Try Out ${n}`,
+  waktu: new Date(Date.UTC(2026, 10, n)),
+  totalSkor,
+  subtes: [{ subtesId: `pu-${n}`, namaSubtes: "Penalaran Umum", skor: totalSkor }],
+});
+
+const data = (riwayat: Progress["riwayat"], selisihTerakhir: number | null): Progress => ({
+  riwayat,
+  ringkasan: riwayat.length
+    ? {
+        skorTerakhir: riwayat.at(-1)?.totalSkor ?? 0,
+        skorTertinggi: Math.max(...riwayat.map((item) => item.totalSkor)),
+        jumlah: riwayat.length,
+      }
+    : null,
+  selisihTerakhir,
+  subtesTerlemah: riwayat.at(-1)?.subtes ?? [],
+});
+
+const banyak = (jumlah: number) =>
+  data(
+    Array.from({ length: jumlah }, (_, i) => sesi(i + 1, 400)),
+    0,
+  );
+
+describe("ProgressView", () => {
+  test("belum ada try out selesai menjelaskan cara memunculkan analisis", async () => {
+    expect(await render(<ProgressView data={data([], null)} />)).toContain("Selesaikan satu try out");
+  });
+
+  test("satu try out belum punya pembanding", async () => {
+    const html = await render(<ProgressView data={data([sesi(1, 500)], null)} />);
+
+    expect(html).toContain("Kerjakan satu lagi untuk melihat perubahan");
+  });
+
+  test("kenaikan dan penurunan ditulis dengan kata, bukan warna saja", async () => {
+    const naik = await render(<ProgressView data={data([sesi(1, 450), sesi(2, 500)], 50)} />);
+    const turun = await render(<ProgressView data={data([sesi(1, 500), sesi(2, 450)], -50)} />);
+    const tetap = await render(<ProgressView data={data([sesi(1, 500), sesi(2, 500)], 0)} />);
+
+    expect(naik).toContain("Naik 50 poin");
+    expect(turun).toContain("Turun 50 poin");
+    expect(tetap).toContain("Sama dengan try out sebelumnya");
+  });
+
+  test("tempat grafik punya tinggi tetap dan nama untuk pembaca layar", async () => {
+    const html = await render(<ProgressView data={banyak(12)} />);
+
+    expect(html).toContain('aria-label="Grafik skor dari try out ke-1 sampai ke-12"');
+    expect(html).toMatch(/<figure class="mt-4 h-56 /);
+  });
+
+  test("ringkasan menampilkan skor terakhir, tertinggi, dan jumlah try out", async () => {
+    const html = await render(<ProgressView data={data([sesi(1, 610), sesi(2, 523)], -87)} />);
+
+    expect(html).toMatch(/Terakhir<\/dt><dd[^>]*>523</);
+    expect(html).toMatch(/Tertinggi<\/dt><dd[^>]*>610</);
+    expect(html).toMatch(/Selesai<\/dt><dd[^>]*>2</);
+  });
+
+  test("skala skor disebutkan supaya grafik tidak salah dibaca", async () => {
+    expect(await render(<ProgressView data={data([sesi(1, 500)], null)} />)).toContain("Skala 200 sampai 800");
+  });
+
+  test("subtes terlemah menautkan ke hasil try out terakhir", async () => {
+    const html = await render(<ProgressView data={data([sesi(1, 500), sesi(2, 300)], -200)} />);
+
+    expect(html).toContain('href="/tryout/result/sesi-2"');
+  });
+
+  test("mengingatkan bahwa tingkat kesulitan tiap try out berbeda", async () => {
+    expect(await render(<ProgressView data={data([sesi(1, 500)], null)} />)).toContain("tingkat kesulitan");
+  });
+});

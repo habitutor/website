@@ -6,6 +6,8 @@ import { tryoutRepo } from "./repo";
 import { toOrpcError } from "./logic";
 import { freemiumRepo } from "./freemium-repo";
 import { getTarget, setTarget } from "./target";
+import { susunPerkembangan } from "./progress-logic";
+import { progressRepo } from "./progress-repo";
 
 /**
  * Daftar tryout yang dipublish
@@ -340,6 +342,25 @@ const getHistory = authed
   });
 
 /**
+ * Perkembangan skor antar try out dan subtes terlemah milik siswa yang sedang masuk
+ * GET /tryout/progress
+ */
+const getProgress = authed
+  .route({
+    path: "/tryout/progress",
+    method: "GET",
+    tags: ["Student - Tryout"],
+  })
+  .handler(async ({ context }) => {
+    try {
+      // userId hanya dari sesi login, tidak pernah dari input, supaya siswa tidak bisa melihat data siswa lain.
+      return susunPerkembangan(await progressRepo.getSesiSelesai({ userId: context.session.user.id }));
+    } catch (error) {
+      throw toOrpcError(error, "Gagal mengambil perkembangan try out");
+    }
+  });
+
+/**
  * Ambil daftar passing grade universitas dan program studi
  * GET /tryout/passing-grade
  */
@@ -492,6 +513,7 @@ export const studentTryoutRouter = {
   results: getResults,
   pembahasan: getPembahasan,
   history: getHistory,
+  progress: getProgress,
   freemium: {
     status: getFreemiumStatus,
     completeRequirements: completeFreemiumRequirements,
