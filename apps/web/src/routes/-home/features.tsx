@@ -176,8 +176,8 @@ export function Features() {
             }
             description={
               <>
-                Mulai dari 3 menit sehari. Habitutor <span className={accent}>membangun kebiasaan</span> lewat streak
-                dan latihan mini yang ringan.
+                Mulai dari 3 menit sehari. Streak, Brain Gym, dan checklist Habit Harian bantu kamu{" "}
+                <span className={accent}>membangun kebiasaan</span>. Kelewat sehari, ada penyelamat streak.
               </>
             }
           />
@@ -228,7 +228,7 @@ export function Features() {
             className="md:col-span-2"
             tone="sky"
             icon={BookOpenTextIcon}
-            badge="Literasi"
+            badge="Komunitas"
             motionProps={{ transition: { duration: 0.5, delay: 0.2 } }}
             imageSrc="/images/classroom-page.webp"
             imageAlt="Reading Habits"
@@ -238,7 +238,7 @@ export function Features() {
                 <span className="text-sr-blue-600">Mabok Vocab</span>
               </>
             }
-            description="Buat ningkatin literasi dan vocabulary!"
+            description="Program bareng di komunitas WhatsApp dan Discord buat ningkatin literasi dan vocabulary."
             imageClassName="max-w-52 sm:max-w-60 md:max-w-64"
           />
 
