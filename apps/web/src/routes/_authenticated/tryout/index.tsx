@@ -30,6 +30,7 @@ import {
   TryoutCardAccess,
   useFreemiumStatus,
 } from "./-components/freemium-access";
+import { TargetCard } from "./-components/target-card";
 import { ProgressPanel } from "./-components/progress-panel";
 import { RiwayatList } from "./-components/riwayat-list";
 import { DEFAULT_TRYOUT_TAB, isTryoutTab, parseTryoutSearch, type TryoutTab } from "./-components/tryout-tab";
@@ -180,7 +181,7 @@ function TryoutPage() {
             freemiumStatus={freemiumStatus.data}
           />
         )}
-        {tab === "passing_grade" && <PassingGradeTab />}
+        {tab === "passing_grade" && <PassingGradeTab onStartTryout={() => setTab("daftar_tryout")} />}
         {tab === "hasil" && <HistoryTabContent onStart={() => setTab("daftar_tryout")} />}
       </motion.div>
     </div>
@@ -546,7 +547,7 @@ type UniversitasData = {
 const SELECT_CLASS =
   "h-11 w-full rounded-full border border-sr-line bg-sr-ivory/60 px-4 text-sm font-semibold text-sr-ink outline-none transition-colors focus:border-sr-blue-300 focus:bg-white focus:ring-4 focus:ring-sr-blue-100 sm:w-56";
 
-function PassingGradeTab() {
+function PassingGradeTab({ onStartTryout }: { onStartTryout: () => void }) {
   const [selectedUniv, setSelectedUniv] = React.useState<string>("");
   const [selectedJurusan, setSelectedJurusan] = React.useState<string>("");
   const [sortBy, setSortBy] = React.useState<"rank" | "score">("score");
@@ -645,10 +646,12 @@ function PassingGradeTab() {
 
   return (
     <div className="flex flex-col gap-4">
+      <TargetCard universities={universitasData as UniversitasData[]} onStartTryout={onStartTryout} />
+
       <div className="flex flex-col gap-3 rounded-sr-xl border border-sr-line bg-white p-3 shadow-sr-1 sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div>
-          <p className="font-extrabold text-sr-ink">Cek passing grade kampus impian</p>
-          <p className="text-xs text-sr-muted">Bandingkan dengan skor try out-mu.</p>
+          <p className="font-extrabold text-sr-ink">Jelajahi passing grade</p>
+          <p className="text-xs text-sr-muted">Cari kampus dan jurusan lain.</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <select

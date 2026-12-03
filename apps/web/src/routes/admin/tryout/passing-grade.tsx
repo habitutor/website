@@ -29,12 +29,23 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { PassingGradeImportDialog } from "./-components/passing-grade-import-dialog";
+import { PassingGradePasteDialog } from "./-components/passing-grade-paste-dialog";
 
 export const Route = createFileRoute("/admin/tryout/passing-grade")({
   component: PassingGradePage,
 });
 
-type ProgramStudiType = { id: number; nama: string; passedGrade: number; univId: number };
+type ProgramStudiType = {
+  id: number;
+  nama: string;
+  passedGrade: number;
+  univId: number;
+  dayaTampung?: number | null;
+  peminat?: number | null;
+  sumber?: string | null;
+  tahun?: number | null;
+};
 type UniversitasType = { id: number; namaUniv: string; rankUniv: number; programStudi: ProgramStudiType[] };
 
 function PassingGradePage() {
@@ -46,16 +57,14 @@ function PassingGradePage() {
 
   return (
     <AdminContainer>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <AdminHeader title="Kelola Passing Grade" description="Manajemen data Universitas dan Program Studi" />
+      <div>
+        <AdminHeader title="Kelola Passing Grade" description="Manajemen data Universitas dan Program Studi">
+          <PassingGradeImportDialog universities={universitasList as UniversitasType[]} />
+          <Button size="lg" onClick={() => setIsCreateUnivOpen(true)}>
+            <PlusIcon className="mr-2" />
+            Tambah Universitas
+          </Button>
           <Dialog open={isCreateUnivOpen} onOpenChange={setIsCreateUnivOpen}>
-            <DialogTrigger asChild>
-              <Button size="lg">
-                <PlusIcon className="mr-2" />
-                Tambah Universitas
-              </Button>
-            </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Tambah Universitas</DialogTitle>
@@ -64,7 +73,7 @@ function PassingGradePage() {
               <UniversitasForm onSuccess={() => setIsCreateUnivOpen(false)} />
             </DialogContent>
           </Dialog>
-        </div>
+        </AdminHeader>
 
         <div className="space-y-4">
           {isPending ? (
@@ -172,22 +181,29 @@ function UniversitasCard({ universitas }: { universitas: UniversitasType }) {
 
       {isExpanded && (
         <CardContent className="border-t pt-4">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm font-semibold text-gray-700">Daftar Program Studi</h4>
-            <Dialog open={isAddProdiOpen} onOpenChange={setIsAddProdiOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" variant="outline">
-                  <PlusIcon className="mr-2" /> Tambah Prodi
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Tambah Program Studi</DialogTitle>
-                  <DialogDescription>Tambahkan jurusan baru untuk {universitas.namaUniv}</DialogDescription>
-                </DialogHeader>
-                <ProgramStudiForm univId={universitas.id} onSuccess={() => setIsAddProdiOpen(false)} />
-              </DialogContent>
-            </Dialog>
+            <div className="flex flex-wrap gap-2">
+              <PassingGradePasteDialog
+                univId={universitas.id}
+                namaUniv={universitas.namaUniv}
+                existing={universitas.programStudi}
+              />
+              <Dialog open={isAddProdiOpen} onOpenChange={setIsAddProdiOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="outline">
+                    <PlusIcon className="mr-2" /> Tambah Prodi
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Tambah Program Studi</DialogTitle>
+                    <DialogDescription>Tambahkan jurusan baru untuk {universitas.namaUniv}</DialogDescription>
+                  </DialogHeader>
+                  <ProgramStudiForm univId={universitas.id} onSuccess={() => setIsAddProdiOpen(false)} />
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
 
           {universitas.programStudi.length === 0 ? (
@@ -201,6 +217,8 @@ function UniversitasCard({ universitas }: { universitas: UniversitasType }) {
                   <TableRow className="bg-gray-50/50">
                     <TableHead>Nama Program Studi</TableHead>
                     <TableHead className="w-32 text-center">Passing Grade</TableHead>
+                    <TableHead className="w-28 text-center">Daya Tampung</TableHead>
+                    <TableHead className="w-24 text-center">Peminat</TableHead>
                     <TableHead className="w-24 text-right">Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -209,9 +227,22 @@ function UniversitasCard({ universitas }: { universitas: UniversitasType }) {
                     .sort((a, b) => b.passedGrade - a.passedGrade)
                     .map((prodi) => (
                       <TableRow key={prodi.id}>
-                        <TableCell className="font-medium">{prodi.nama}</TableCell>
+                        <TableCell className="font-medium">
+                          {prodi.nama}
+                          {(prodi.sumber || prodi.tahun) && (
+                            <span className="block text-xs font-normal text-sr-muted">
+                              {[prodi.sumber, prodi.tahun].filter(Boolean).join(" · ")}
+                            </span>
+                          )}
+                        </TableCell>
                         <TableCell className="text-primary-700 text-center font-semibold">
                           {prodi.passedGrade}
+                        </TableCell>
+                        <TableCell className="text-center tabular-nums">
+                          {prodi.dayaTampung?.toLocaleString("id-ID") ?? "-"}
+                        </TableCell>
+                        <TableCell className="text-center tabular-nums">
+                          {prodi.peminat?.toLocaleString("id-ID") ?? "-"}
                         </TableCell>
                         <TableCell className="space-x-1 text-right">
                           <Button

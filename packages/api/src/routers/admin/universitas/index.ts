@@ -1,6 +1,7 @@
 import { ORPCError } from "@orpc/server";
 import { type } from "arktype";
 import { admin } from "../../../index";
+import { importPassingGrade } from "./import";
 import { adminUniversitasRepo } from "./repo";
 
 function normalizeNamaUniv(raw: string) {
@@ -294,6 +295,7 @@ export const adminUniversitasRouter = {
     find: getProgramStudiById,
     create: createProgramStudi,
     bulkCreate: createProgramStudiBulk,
+    import: importPassingGrade,
     update: updateProgramStudi,
     remove: deleteProgramStudi,
   },

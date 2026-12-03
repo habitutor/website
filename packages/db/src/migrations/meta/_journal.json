@@ -302,6 +302,13 @@
       "when": 1795864777370,
       "tag": "0042_content_practice_answer",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796280188151,
+      "tag": "0043_passing_grade_capacity_and_target",
+      "breakpoints": true
     }
   ]
 }
