@@ -50,12 +50,22 @@ export function PassingGradePasteDialog({ univId, namaUniv, existing }: Props) {
       if (added.length > 0) {
         await createMutation.mutateAsync({
           univId,
-          items: added.map(({ nama, passedGrade }) => ({ nama, passedGrade })),
+          items: added.map(({ nama, passedGrade, dayaTampung, peminat }) => ({
+            nama,
+            passedGrade,
+            dayaTampung,
+            peminat,
+          })),
         });
       }
       // Satu per satu supaya server tidak dibanjiri. Kalau putus di tengah, tempel ulang aman: yang sudah masuk dilewati.
       for (const row of changed) {
-        await updateMutation.mutateAsync({ id: row.id.toString(), passedGrade: row.passedGrade });
+        await updateMutation.mutateAsync({
+          id: row.id.toString(),
+          passedGrade: row.passedGrade,
+          dayaTampung: row.dayaTampung,
+          peminat: row.peminat,
+        });
       }
       toast.success(`${added.length} prodi ditambahkan, ${changed.length} diperbarui`);
       setText("");
@@ -82,8 +92,8 @@ export function PassingGradePasteDialog({ univId, namaUniv, existing }: Props) {
         <DialogHeader>
           <DialogTitle>Tempel Passing Grade</DialogTitle>
           <DialogDescription>
-            Untuk {namaUniv}. Salin dua kolom dari Excel atau Google Sheets (nama prodi, lalu passing grade), kemudian
-            tempel di bawah. Kalau mengetik manual, pisahkan dengan titik koma.
+            Untuk {namaUniv}. Salin dari Excel atau Google Sheets: nama prodi, passing grade, lalu (boleh dikosongkan)
+            daya tampung dan peminat. Kalau mengetik manual, pisahkan dengan titik koma.
           </DialogDescription>
         </DialogHeader>
 
@@ -93,7 +103,7 @@ export function PassingGradePasteDialog({ univId, namaUniv, existing }: Props) {
             id={`paste-${univId}`}
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder={"Ilmu Komputer; 744\nPendidikan Dokter; 729"}
+            placeholder={"Ilmu Komputer; 744; 90; 2100\nPendidikan Dokter; 729"}
             className="max-h-48 min-h-32 font-mono"
             disabled={isSaving}
           />
@@ -115,7 +125,7 @@ export function PassingGradePasteDialog({ univId, namaUniv, existing }: Props) {
                   onChange={(event) => setUpdateChanged(event.target.checked)}
                   disabled={isSaving}
                 />
-                Perbarui passing grade prodi yang nilainya berubah
+                Perbarui data prodi yang nilainya berubah
               </label>
             )}
             {errorCount > 0 && (

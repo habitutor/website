@@ -2,6 +2,7 @@ import { ORPCError } from "@orpc/server";
 import { type } from "arktype";
 import { admin } from "../../../index";
 import { importPassingGrade } from "./import";
+import { adminPeluangRouter } from "./peluang";
 import { adminUniversitasRepo } from "./repo";
 
 function normalizeNamaUniv(raw: string) {
@@ -16,6 +17,22 @@ function validateRankUniv(rankUniv: number) {
   if (!Number.isInteger(rankUniv) || rankUniv < 1) {
     throw new ORPCError("BAD_REQUEST", { message: "rankUniv harus bilangan bulat >= 1" });
   }
+}
+
+/** Data pendukung prodi, semuanya opsional. Tidak dikirim = tidak diubah, null = dikosongkan. */
+const DATA_PRODI = {
+  "dayaTampung?": "0 <= number.integer <= 10000000 | null",
+  "peminat?": "0 <= number.integer <= 10000000 | null",
+  "sumber?": "string <= 200 | null",
+  "tahun?": "2000 <= number.integer <= 2100 | null",
+} as const;
+
+function cekJumlah(nilai: unknown, nama: string) {
+  if (nilai === undefined || nilai === null) return nilai;
+  if (!Number.isInteger(nilai) || (nilai as number) < 0 || (nilai as number) > 10_000_000) {
+    throw new ORPCError("BAD_REQUEST", { message: `${nama} tidak valid` });
+  }
+  return nilai as number;
 }
 
 function parsePathId(rawId: string) {
@@ -175,6 +192,7 @@ const createProgramStudi = admin
       "nama?": "string",
       "passedGrade?": "number",
       "items?": "unknown",
+      ...DATA_PRODI,
     }),
   )
   .handler(async ({ input }) => {
@@ -192,7 +210,12 @@ const createProgramStudi = admin
         throw new ORPCError("BAD_REQUEST", { message: "items harus berupa array" });
       }
 
-      const items = input.items as Array<{ nama?: unknown; passedGrade?: unknown }>;
+      const items = input.items as Array<{
+        nama?: unknown;
+        passedGrade?: unknown;
+        dayaTampung?: unknown;
+        peminat?: unknown;
+      }>;
       if (items.length === 0) {
         throw new ORPCError("BAD_REQUEST", { message: "items tidak boleh kosong" });
       }
@@ -208,6 +231,8 @@ const createProgramStudi = admin
         return {
           nama: item.nama.trim(),
           passedGrade: item.passedGrade,
+          dayaTampung: cekJumlah(item.dayaTampung, `items[${index}].dayaTampung`),
+          peminat: cekJumlah(item.peminat, `items[${index}].peminat`),
         };
       });
 
@@ -228,6 +253,10 @@ const createProgramStudi = admin
       nama: input.nama.trim(),
       passedGrade: input.passedGrade,
       univId: input.univId,
+      dayaTampung: input.dayaTampung,
+      peminat: input.peminat,
+      sumber: input.sumber,
+      tahun: input.tahun,
     });
   });
 
@@ -245,6 +274,7 @@ const updateProgramStudi = admin
       "nama?": "string",
       "passedGrade?": "number",
       "univId?": "number",
+      ...DATA_PRODI,
     }),
   )
   .handler(async ({ input }) => {
@@ -260,6 +290,10 @@ const updateProgramStudi = admin
         nama: input.nama,
         passedGrade: input.passedGrade,
         univId: input.univId,
+        dayaTampung: input.dayaTampung,
+        peminat: input.peminat,
+        sumber: input.sumber,
+        tahun: input.tahun,
         updatedAt: new Date(),
       },
     });
@@ -283,6 +317,7 @@ const deleteProgramStudi = admin
   });
 
 export const adminUniversitasRouter = {
+  peluang: adminPeluangRouter,
   universitas: {
     list: listUniversitas,
     find: getUniversitasById,

@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { user } from "./user";
 
 export const universitas = pgTable(
@@ -49,5 +49,17 @@ export const studentTargetProdi = pgTable("student_target_prodi", {
   programStudiId: integer("program_studi_id")
     .notNull()
     .references(() => programStudi.id, { onDelete: "cascade" }),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+/** Pengaturan label peluang lolos. Satu baris saja (id = 1); kalau belum ada, dipakai nilai bawaan. */
+export const peluangSetting = pgTable("peluang_setting", {
+  id: integer().primaryKey().default(1),
+  aktif: boolean().notNull().default(false),
+  selisihAman: integer("selisih_aman").notNull(),
+  selisihWaspada: integer("selisih_waspada").notNull(),
+  persenSangatKetat: integer("persen_sangat_ketat").notNull(),
+  tambahanSangatKetat: integer("tambahan_sangat_ketat").notNull(),
+  minTryout: integer("min_tryout").notNull(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

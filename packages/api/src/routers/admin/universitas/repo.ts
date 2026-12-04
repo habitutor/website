@@ -2,6 +2,13 @@ import { type DrizzleDatabase, db as defaultDb } from "@habitutor/db";
 import { programStudi, universitas } from "@habitutor/db/schema/universitas";
 import { and, asc, eq, ne } from "drizzle-orm";
 
+type DataProdi = {
+  dayaTampung?: number | null;
+  peminat?: number | null;
+  sumber?: string | null;
+  tahun?: number | null;
+};
+
 export const adminUniversitasRepo = {
   listUniversitas: async ({ db = defaultDb }: { db?: DrizzleDatabase }) => {
     return db.query.universitas.findMany({
@@ -118,18 +125,20 @@ export const adminUniversitasRepo = {
     nama,
     passedGrade,
     univId,
+    ...data
   }: {
     db?: DrizzleDatabase;
     nama: string;
     passedGrade: number;
     univId: number;
-  }) => {
+  } & DataProdi) => {
     const [created] = await db
       .insert(programStudi)
       .values({
         nama,
         passedGrade,
         univId,
+        ...data,
       })
       .returning();
     return created;
@@ -142,7 +151,7 @@ export const adminUniversitasRepo = {
   }: {
     db?: DrizzleDatabase;
     univId: number;
-    items: Array<{ nama: string; passedGrade: number }>;
+    items: Array<{ nama: string; passedGrade: number } & DataProdi>;
   }) => {
     return db
       .insert(programStudi)
@@ -162,7 +171,7 @@ export const adminUniversitasRepo = {
       passedGrade?: number;
       univId?: number;
       updatedAt?: Date;
-    };
+    } & DataProdi;
   }) => {
     const [updated] = await db.update(programStudi).set(data).where(eq(programStudi.id, id)).returning();
     return updated;
