@@ -35,10 +35,10 @@ type University = {
 const programName = (name: string) => normalizeName(name).replace(/^(s1|d3|d4|prodi|program studi|jurusan)\s+/, "");
 
 /** Kampus dan jurusan impian dari profil yang cocok dengan data passing grade. Hanya nama yang sama persis. */
-export function matchProfileTarget(
+export function matchProfileTarget<U extends University>(
   profile: { dreamCampus?: string | null; dreamMajor?: string | null },
-  universities: University[],
-): { university?: University; prodi?: University["programStudi"][number] } {
+  universities: U[],
+): { university?: U; prodi?: U["programStudi"][number] } {
   if (!profile.dreamCampus) return {};
   const campus = normalizeName(suggestUniversityName(profile.dreamCampus, universities) ?? profile.dreamCampus);
   const university = universities.find((univ) => normalizeName(univ.namaUniv) === campus);

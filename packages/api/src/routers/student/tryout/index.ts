@@ -5,7 +5,7 @@ import { recordStreakActivity } from "../../streak/service";
 import { tryoutRepo } from "./repo";
 import { toOrpcError } from "./logic";
 import { freemiumRepo } from "./freemium-repo";
-import { getTarget, setTarget } from "./target";
+import { getPeluangSetting, getTarget, setTarget } from "./target";
 import { susunPerkembangan } from "./progress-logic";
 import { peringkatRepo } from "./peringkat-repo";
 import { progressRepo } from "./progress-repo";
@@ -533,5 +533,6 @@ export const studentTryoutRouter = {
   target: {
     get: getTarget,
     set: setTarget,
+    peluang: getPeluangSetting,
   },
 };

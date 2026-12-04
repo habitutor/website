@@ -41,7 +41,7 @@ const cleanName = (name: string) => name.trim().replace(/\s+/g, " ");
 const rowKey = (row: ImportRow) => `${normalizeName(row.universitas)}\u0000${normalizeName(row.nama)}`;
 
 /** Angka bulat, boleh dengan titik ribuan ala Excel Indonesia ("2.500"). Kosong = null, selain itu undefined. */
-function parseCount(text: string) {
+export function parseCount(text: string) {
   if (!text) return null;
   if (!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(text)) return undefined;
   const value = Number(text.replaceAll(".", ""));
