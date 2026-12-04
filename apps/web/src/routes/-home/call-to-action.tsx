@@ -64,7 +64,7 @@ function HeroPanel() {
             </div>
             <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" className="sr-sheen">
-                <Link to="/login">Mulai Perjalananmu</Link>
+                <Link to="/login">Mulai Belajar Sekarang</Link>
               </Button>
 
               <Button variant="outline" size="lg">
