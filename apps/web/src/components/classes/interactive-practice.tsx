@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
 import { areLetterOnlyOptions } from "./option-labels";
+import { RingkasanLatihan } from "./ringkasan-latihan";
 
 type Question = {
   questionId: number;
@@ -79,6 +80,9 @@ export function InteractivePractice({
   const pickedId = savedAnswerId ?? selected[current.questionId];
   const isCorrect = current.answers.some((a) => a.id === savedAnswerId && a.isCorrect);
   const doneCount = questions.filter((q) => answered.has(q.questionId)).length;
+  const correctCount = questions.filter((q) =>
+    q.answers.some((a) => a.isCorrect && a.id === answered.get(q.questionId)),
+  ).length;
   const goTo = (next: number) => setChosenIndex(next);
   const lettersOnly = areLetterOnlyOptions(current.answers);
 
@@ -101,6 +105,7 @@ export function InteractivePractice({
             </Button>
           )}
         </div>
+        {doneCount === questions.length && <RingkasanLatihan benar={correctCount} total={questions.length} />}
         <nav aria-label="Daftar soal" className="flex flex-wrap gap-1.5">
           {questions.map((q, i) => {
             const answerId = answered.get(q.questionId);
