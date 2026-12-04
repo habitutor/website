@@ -47,3 +47,8 @@ Tujuannya: siswa punya alasan membuka Habitutor setiap hari dan tahu persis apa 
 - Kartu besar Brain Gym di "Progres belajar" dilebur ke langkah Brain Gym (menampilkan total skor). Kartu besarnya baru muncul kalau `/habit/today` gagal dimuat.
 - Checklist mengarah ke materi dan latihan berikutnya yang belum selesai; kalau habis, ditawarkan untuk diulang.
 - Data habit diambil ulang saat dashboard dibuka, bukan saat pindah tab.
+
+## Revisi 4 Des (disetujui pengguna, menggantikan dua poin revisi 3 Des)
+- Streak harian kembali sebagai pita ringkas di atas kartu habit (angka, penyelamat streak, titik mingguan), tanpa maskot.
+- Brain Gym tetap punya kartu sendiri di "Progres belajar", seukuran kartu Materi, berisi total skor. Langkah Brain Gym di misi tidak menulis skor.
+- Aturannya: Habit hari ini = apa yang dikerjakan hari ini; Progres belajar = capaian dan pintu fitur; Kelas terakhirmu = lanjut materi terakhir.

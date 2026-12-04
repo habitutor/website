@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { habitItems } from "./habit-today-logic";
+import { habitItems, jakartaWeekdayIndex } from "./habit-today-logic";
 
 const target = (patch: Record<string, unknown> = {}) => ({
   contentId: 76,
@@ -19,10 +19,9 @@ const data = (patch: Record<string, unknown> = {}) => ({
 });
 
 describe("habitItems", () => {
-  test("shows the Brain Gym total score once there is one", () => {
-    expect(habitItems(data(), 340)[0]!.hint).toBe("5 soal, total skor 340");
-    expect(habitItems(data({ brainGym: true }), 340)[0]!.hint).toBe("Beres, total skor 340");
-    expect(habitItems(data(), 0)[0]!.hint).toBe("5 soal, 10 menit");
+  test("describes Brain Gym by its session, not by its score", () => {
+    expect(habitItems(data())[0]!.hint).toBe("5 soal, 10 menit");
+    expect(habitItems(data({ brainGym: true }))[0]!.hint).toBe("Beres hari ini");
   });
 
   test("points each habit at the next unfinished thing", () => {
@@ -60,5 +59,17 @@ describe("habitItems", () => {
     const [, material, practice] = habitItems(data({ nextMaterial: null, nextPractice: undefined }));
     expect([material!.to, practice!.to]).toEqual(["/classes", "/classes"]);
     expect(material!.hint).toBe("Pilih materi di kelas");
+  });
+});
+
+describe("jakartaWeekdayIndex", () => {
+  test("counts Monday as 0 and follows the Jakarta date, not UTC", () => {
+    // Rabu 23:59 WIB, lalu Kamis 00:00 WIB.
+    expect(jakartaWeekdayIndex(new Date("2026-12-02T16:59:00Z"))).toBe(2);
+    expect(jakartaWeekdayIndex(new Date("2026-12-02T17:00:00Z"))).toBe(3);
+  });
+
+  test("puts Sunday last", () => {
+    expect(jakartaWeekdayIndex(new Date("2026-12-06T05:00:00Z"))).toBe(6);
   });
 });

@@ -26,18 +26,14 @@ const DONE_HINT = "Beres hari ini";
 const classPath = (target: HabitTarget) => `/classes/${target.shortName}/${target.contentId}`;
 
 /** Tiga habit harian dan tujuan tautannya: yang berikutnya belum dikerjakan, atau diulang kalau sudah habis. */
-export function habitItems(data: HabitData, totalScore = 0): HabitItem[] {
+export function habitItems(data: HabitData): HabitItem[] {
   const { nextMaterial, nextPractice } = data;
 
   return [
     {
       key: "brainGym",
       label: "Brain Gym",
-      hint: totalScore
-        ? `${data.brainGym ? "Beres" : "5 soal"}, total skor ${totalScore}`
-        : data.brainGym
-          ? DONE_HINT
-          : "5 soal, 10 menit",
+      hint: data.brainGym ? DONE_HINT : "5 soal, 10 menit",
       done: data.brainGym,
       to: data.brainGym ? "/dashboard/flashcard/result" : "/dashboard/flashcard",
     },
@@ -60,4 +56,10 @@ export function habitItems(data: HabitData, totalScore = 0): HabitItem[] {
       to: nextPractice ? `${classPath(nextPractice)}/latihan-soal` : "/classes",
     },
   ];
+}
+
+/** Posisi hari ini di `weekDays` (Senin = 0), dihitung menurut tanggal Jakarta (UTC+7). */
+export function jakartaWeekdayIndex(now: Date) {
+  const jakarta = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  return (jakarta.getUTCDay() + 6) % 7;
 }
