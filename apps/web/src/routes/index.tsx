@@ -10,6 +10,7 @@ import { Hero } from "./-home/hero";
 import { Pricing } from "./-home/pricing";
 import { Statistics } from "./-home/statistics";
 import Testimonial from "./-home/testimonial";
+import { HargaAwalProvider, muatHargaAwal } from "@/lib/harga-awal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,24 +20,29 @@ export const Route = createFileRoute("/")({
       image: "/og-image.png",
     }),
   }),
+  loader: muatHargaAwal,
   component: HomeComponent,
 });
 
 function HomeComponent() {
+  const { hargaAwal } = Route.useLoaderData();
+
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="overflow-x-clip">
-        <Header />
-        <Hero />
-        <FundedBy />
-        <Testimonial />
-        <Statistics />
-        <Features />
-        <Pricing />
-        <FAQ />
-        <CallToAction />
-        {/* <Footer /> */}
-      </div>
-    </MotionConfig>
+    <HargaAwalProvider value={hargaAwal}>
+      <MotionConfig reducedMotion="user">
+        <div className="overflow-x-clip">
+          <Header />
+          <Hero />
+          <FundedBy />
+          <Testimonial />
+          <Statistics />
+          <Features />
+          <Pricing />
+          <FAQ />
+          <CallToAction />
+          {/* <Footer /> */}
+        </div>
+      </MotionConfig>
+    </HargaAwalProvider>
   );
 }

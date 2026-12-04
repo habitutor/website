@@ -8,6 +8,7 @@ import { FooterPanel } from "@/routes/-home/footer-panel";
 import { CountUp, Float } from "@/routes/-home/motion-bits";
 import { PREMIUM_DATA } from "./data";
 import { usePremiumPackages } from "./use-premium-packages";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function CallToAction() {
   const { closing } = PREMIUM_DATA;
@@ -60,12 +61,16 @@ export function CallToAction() {
                   transition={{ duration: 0.5, delay: 0.15 }}
                 >
                   <span className="font-semibold text-neutral-600">Mulai dari</span>
-                  <CountUp
-                    to={pricing.cheapestPrice}
-                    prefix="Rp"
-                    duration={1.2}
-                    className="text-xl font-black text-sr-blue-600 md:text-3xl"
-                  />
+                  {pricing.isPending ? (
+                    <Skeleton className="h-7 w-32 self-center" />
+                  ) : (
+                    <CountUp
+                      to={pricing.cheapestPrice}
+                      prefix="Rp"
+                      duration={1.2}
+                      className="text-xl font-black text-sr-blue-600 md:text-3xl"
+                    />
+                  )}
                   <span className="font-semibold">sekali bayar.</span>
                 </m.p>
               </div>
