@@ -11,7 +11,8 @@ import {
   tryoutSubtes,
 } from "@habitutor/db/schema/tryout";
 import { user } from "@habitutor/db/schema/user";
-import { and, desc, eq, gt, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, eq, gt, ilike, inArray, or, sql } from "drizzle-orm";
+import { peringkatRepo } from "../../student/tryout/peringkat-repo";
 import { fisherYatesShuffle, type ImportSoalInput, TryoutError, validateImportSoal } from "./logic";
 
 /** Tolak perubahan struktur jika sudah ada siswa yang mengerjakan tryout (nilai antarsiswa harus tetap adil). */
@@ -1401,19 +1402,10 @@ export const tryoutRepo = {
 
     const totalSkor = allSubtesScores.reduce((sum, ss) => sum + (ss.skorSubtes || 0), 0);
 
-    // Ambil semua sesi untuk tryout yang sama untuk hitung peringkat
-    const allSesi = await db
-      .select({
-        id: tryoutSesi.id,
-        totalSkor: sql<number>`COALESCE(SUM(${tryoutSesiSubtes.skorSubtes}), 0)`.as("total_skor"),
-      })
-      .from(tryoutSesi)
-      .leftJoin(tryoutSesiSubtes, eq(tryoutSesi.id, tryoutSesiSubtes.sesiId))
-      .where(eq(tryoutSesi.tryoutId, sesi.tryoutId))
-      .groupBy(tryoutSesi.id)
-      .orderBy(desc(sql`total_skor`));
-
-    const ranking = allSesi.findIndex((s) => s.id === sesiId) + 1;
+    // Aturan peringkat sama dengan halaman hasil siswa (lihat hitungPeringkat). 0 = sesi ini tidak diperingkat
+    // karena belum berakhir atau tidak ada jawabannya.
+    const { posisi } = await peringkatRepo.posisiSesi({ db, tryoutId: sesi.tryoutId, sesiId });
+    const ranking = posisi?.posisi ?? 0;
 
     // Ambil skor per subtes dengan relasi
     const subtesScores = await db.query.tryoutSesiSubtes.findMany({

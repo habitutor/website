@@ -10,6 +10,7 @@ import {
 } from "@habitutor/db/schema/tryout";
 import { user } from "@habitutor/db/schema/user";
 import { inArray } from "drizzle-orm";
+import { tryoutRepo as adminTryoutRepo } from "../../admin/tryout/repo";
 import { tryoutRepo } from "./repo";
 
 const SISWA = [
@@ -98,6 +99,14 @@ describe("peringkat di halaman hasil - integration", () => {
     expect((await tryoutRepo.getResult({ sesiId: B_SATU })).posisi?.jumlahPeserta).toBe(2);
     expect((await tryoutRepo.getResult({ sesiId: D_KOSONG })).posisi).toBeNull();
     expect((await tryoutRepo.getResult({ sesiId: A_KOSONG })).posisi).toBeNull();
+  });
+
+  test("peringkat versi admin memakai aturan yang sama dengan siswa", async () => {
+    for (const sesiId of [A_PERTAMA, A_ULANG, B_SATU]) {
+      const siswa = await tryoutRepo.getResult({ sesiId });
+      expect((await adminTryoutRepo.getResult({ sesiId })).peringkat).toBe(siswa.peringkat);
+    }
+    expect((await adminTryoutRepo.getResult({ sesiId: D_KOSONG })).peringkat).toBe(0);
   });
 
   test("try out yang masih berjalan tidak ikut dihitung", async () => {
