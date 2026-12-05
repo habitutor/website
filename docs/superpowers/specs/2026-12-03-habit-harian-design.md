@@ -52,3 +52,6 @@ Tujuannya: siswa punya alasan membuka Habitutor setiap hari dan tahu persis apa 
 - Streak harian kembali sebagai pita ringkas di atas kartu habit (angka, penyelamat streak, titik mingguan), tanpa maskot.
 - Brain Gym tetap punya kartu sendiri di "Progres belajar", seukuran kartu Materi, berisi total skor. Langkah Brain Gym di misi tidak menulis skor.
 - Aturannya: Habit hari ini = apa yang dikerjakan hari ini; Progres belajar = capaian dan pintu fitur; Kelas terakhirmu = lanjut materi terakhir.
+
+## Koreksi 5 Des
+Anggapan bahwa Reading Habits dan Mabok Vocab berjalan di komunitas WA/Discord salah. Menurut CMO, keduanya ada di kelas LBI/LBE dan akan diberi fitur khusus (timer membaca, latihan kosakata) sebagai pekerjaan terpisah. Teks landing dikembalikan ke aslinya.
