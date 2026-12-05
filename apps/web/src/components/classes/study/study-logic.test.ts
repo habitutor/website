@@ -34,6 +34,18 @@ describe("splitVocab", () => {
     ]);
   });
 
+  test("reads numbered word lines too, but not numbered sentences or questions", () => {
+    const segments = splitVocab(doc(p("10. Respiratory : "), p("11. Encouraged : "), p("12) Amid : di tengah")));
+    expect(segments[0]!.type === "vocab" && segments[0].entries).toEqual([
+      { term: "Respiratory", meaning: "" },
+      { term: "Encouraged", meaning: "" },
+      { term: "Amid", meaning: "di tengah" },
+    ]);
+    expect(
+      splitVocab(doc(p("1. Bacalah teksnya"), p("2. Jawab soalnya"), p("3. Kirim jawaban"))).map((x) => x.type),
+    ).toEqual(["content"]);
+  });
+
   test("reads a bullet list that follows a Vocabulary Check heading", () => {
     const item = (text: string) => ({ type: "listItem", content: [p(text)] });
     const segments = splitVocab(

@@ -11,9 +11,14 @@ const MAX_MEANING_LENGTH = 80;
 
 const textOf = (node: DocNode): string => node.text ?? node.content?.map(textOf).join("") ?? "";
 
+const BULLET = /^\s*●/;
+const NUMBER = /^\s*\d+[.)]\s*/;
+/** Baris bernomor baru dianggap kosakata kalau memakai pemisah, supaya soal atau langkah bernomor tidak ikut. */
+const isEntryLine = (text: string) => BULLET.test(text) || (NUMBER.test(text) && /[:;]/.test(text));
+
 /** Satu baris daftar kosakata: `kata : arti`, `kata ;` atau cuma `kata`. Kalimat panjang bukan kosakata. */
 function parseEntry(line: string): VocabEntry | null {
-  const body = line.replace(/^\s*●/, "").trim();
+  const body = line.replace(BULLET, "").replace(NUMBER, "").trim();
   const match = body.match(/^([^:;]+)(?:[:;](.*))?$/s);
   const term = match?.[1]?.trim() ?? "";
   const meaning = match?.[2]?.trim() ?? "";
@@ -24,7 +29,7 @@ function parseEntry(line: string): VocabEntry | null {
 function entriesOf(node: DocNode, underHeading: boolean): VocabEntry[] | null {
   if (node.type === "paragraph") {
     const text = textOf(node);
-    if (!text.trimStart().startsWith("●")) return null;
+    if (!isEntryLine(text)) return null;
     const entry = parseEntry(text);
     return entry ? [entry] : null;
   }
