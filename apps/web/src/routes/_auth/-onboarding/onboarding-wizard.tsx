@@ -406,6 +406,9 @@ function QuestionStep({
             Streak naik sekali sehari lewat materi kelas, Brain Gym, atau try out. Kalau kelewat sehari, penyelamat
             streak otomatis dipakai. Maksimal 3, nambah 1 tiap 7 hari.
           </p>
+          <p className="text-sm leading-relaxed text-sr-ink-2">
+            Ada juga kelas Habit Anti Burnout, serta Reading Habits dan Mabok Vocab untuk Premium.
+          </p>
         </StepShell>
       )}
 

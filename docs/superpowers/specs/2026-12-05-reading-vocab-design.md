@@ -14,3 +14,9 @@ Tanpa migrasi, tanpa halaman admin baru. B (tabel sendiri) lebih lama dan harus 
 - "Hafal" disimpan di perangkat (localStorage).
 - Mabok Vocab: hitung mundur 50 menit. Reading Habits: stopwatch. Dikenali dari judul materi.
 - Tahap ini kamus hanya mencakup sebagian materi untuk uji tampilan; sisanya setelah disetujui, dan semua arti diperiksa tim akademik sebelum deploy.
+
+## Sistem habit (brief Fase 1 poin 6), disetujui 5 Des
+- Dashboard: baris "Program habit lainnya" berisi tautan ke kelas LBI, LBing, dan HAB; Reading Habits dan Mabok Vocab bertanda Premium untuk siswa gratis.
+- Onboarding: satu kalimat tentang ketiga program.
+- Landing: satu blok "Sistem Habit Habitutor" memuat lima unsur, menggantikan kartu Streak, Reading Habits/Mabok Vocab, dan Brain Gym supaya tidak dobel.
+- Deploy landing harus bersamaan dengan fitur timer dan kartu kosakata, karena teksnya menyebut keduanya.

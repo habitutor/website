@@ -1,16 +1,9 @@
-import {
-  BookOpenTextIcon,
-  BrainIcon,
-  ExamIcon,
-  FireIcon,
-  PlayCircleIcon,
-  TargetIcon,
-  UsersThreeIcon,
-} from "@phosphor-icons/react";
+import { ExamIcon, PlayCircleIcon, TargetIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { Image } from "@unpic/react";
 import { motion } from "motion/react";
 import { COMMUNITY_LINKS } from "@/lib/community-links";
 import { FeatureCard } from "./feature-card";
+import { HabitSystem } from "./habit-system";
 import { Mentors } from "./mentors";
 import { Float, SectionHeading, TiltCard } from "./motion-bits";
 
@@ -38,7 +31,7 @@ const COMMUNITY_CHANNELS = [
 function CommunityCard() {
   return (
     <motion.div
-      className="h-full md:col-span-2"
+      className="h-full md:col-span-3"
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
@@ -162,25 +155,7 @@ export function Features() {
         />
 
         <div className="flex w-full flex-col gap-4 md:grid md:grid-cols-6 md:gap-5">
-          <FeatureCard
-            className="md:col-span-3"
-            tone="blue"
-            icon={FireIcon}
-            badge="Streak harian"
-            imageSrc="/images/dashboard-page.webp"
-            imageAlt="Habitutor Dashboard"
-            title={
-              <>
-                Bersama <span className="text-sr-blue-600">Habitutor</span>
-              </>
-            }
-            description={
-              <>
-                Mulai dari 3 menit sehari. Streak, Brain Gym, dan checklist Habit Harian bantu kamu{" "}
-                <span className={accent}>membangun kebiasaan</span>. Kelewat sehari, ada penyelamat streak.
-              </>
-            }
-          />
+          <HabitSystem className="md:col-span-6" />
 
           <FeatureCard
             className="md:col-span-3"
@@ -198,65 +173,6 @@ export function Features() {
             description={
               <>
                 Contoh <span className={accent}>cara mengerjakan soal</span> dari mahasiswa UI, ITB, dan UGM
-              </>
-            }
-          />
-
-          <div className="md:col-span-6">
-            <Mentors />
-          </div>
-
-          <FeatureCard
-            className="md:col-span-2"
-            tone="orange"
-            icon={TargetIcon}
-            badge="YKKA"
-            imageSrc="/images/quiz-page.webp"
-            imageAlt="BAB Prioritas"
-            title="Kejar BAB Prioritas"
-            description={
-              <>
-                Udah ga sempet belajar semua, <span className={accent}>Belajar YKKA</span> (Yang Keluar Keluar Aja)
-              </>
-            }
-            imageClassName="max-w-52 sm:max-w-60 md:max-w-64"
-          />
-
-          <CommunityCard />
-
-          <FeatureCard
-            className="md:col-span-2"
-            tone="sky"
-            icon={BookOpenTextIcon}
-            badge="Literasi"
-            motionProps={{ transition: { duration: 0.5, delay: 0.2 } }}
-            imageSrc="/images/classroom-page.webp"
-            imageAlt="Reading Habits"
-            title={
-              <>
-                <span className="text-sr-blue-600">Reading Habits</span> dan{" "}
-                <span className="text-sr-blue-600">Mabok Vocab</span>
-              </>
-            }
-            description="Buat ningkatin literasi dan vocabulary!"
-            imageClassName="max-w-52 sm:max-w-60 md:max-w-64"
-          />
-
-          <FeatureCard
-            className="md:col-span-3"
-            tone="blue"
-            icon={BrainIcon}
-            badge="Games"
-            imageSrc="/images/braingym-page.webp"
-            imageAlt="Brain Gym"
-            title={
-              <>
-                Asah Skill SNBT di <span className="text-sr-blue-600">Brain Gym</span>.
-              </>
-            }
-            description={
-              <>
-                Tes kemampuan basic pakai ribuan soal dalam bentuk <span className={accent}>games</span>!
               </>
             }
           />
@@ -281,6 +197,28 @@ export function Features() {
               </>
             }
           />
+
+          <div className="md:col-span-6">
+            <Mentors />
+          </div>
+
+          <FeatureCard
+            className="md:col-span-3"
+            tone="orange"
+            icon={TargetIcon}
+            badge="YKKA"
+            imageSrc="/images/quiz-page.webp"
+            imageAlt="BAB Prioritas"
+            title="Kejar BAB Prioritas"
+            description={
+              <>
+                Udah ga sempet belajar semua, <span className={accent}>Belajar YKKA</span> (Yang Keluar Keluar Aja)
+              </>
+            }
+            imageClassName="max-w-52 sm:max-w-60 md:max-w-64"
+          />
+
+          <CommunityCard />
         </div>
       </div>
     </section>
