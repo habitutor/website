@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
 import { useEffect } from "react";
-import { TiptapRenderer } from "@/components/tiptap/renderer";
+import { StudyNote } from "@/components/classes/study/study-note";
 import { orpc } from "@/utils/orpc";
 import { classPageMeta } from "@/lib/class-page-meta";
 
@@ -79,7 +79,7 @@ function RouteComponent() {
 
       <hr />
 
-      <TiptapRenderer content={note.content} />
+      <StudyNote contentId={contentId} title={content.data.title} content={note.content} />
     </div>
   );
 }
