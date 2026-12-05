@@ -1,6 +1,7 @@
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  BookOpenTextIcon,
   BrainIcon,
   BuildingsIcon,
   CakeIcon,
@@ -76,6 +77,11 @@ const HABIT_INTRO: { icon: Icon; title: string; detail: string }[] = [
   { icon: BrainIcon, title: "Brain Gym", detail: "5 soal, maksimal 10 menit." },
   { icon: PlayCircleIcon, title: "Belajar 1 materi", detail: "Video atau catatan, pilih sendiri." },
   { icon: NotePencilIcon, title: "Latihan soal kelas", detail: "Praktikkan materi yang baru dipelajari." },
+  {
+    icon: BookOpenTextIcon,
+    title: "Program habit",
+    detail: "Reading Habits, Mabok Vocab (Premium), atau Anti Burnout, bergiliran.",
+  },
 ];
 
 interface OnboardingWizardProps {
@@ -405,9 +411,6 @@ function QuestionStep({
           <p className="text-sm leading-relaxed text-sr-ink-2">
             Streak naik sekali sehari lewat materi kelas, Brain Gym, atau try out. Kalau kelewat sehari, penyelamat
             streak otomatis dipakai. Maksimal 3, nambah 1 tiap 7 hari.
-          </p>
-          <p className="text-sm leading-relaxed text-sr-ink-2">
-            Ada juga kelas Habit Anti Burnout, serta Reading Habits dan Mabok Vocab untuk Premium.
           </p>
         </StepShell>
       )}

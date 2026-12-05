@@ -13,15 +13,44 @@ const data = (patch: Record<string, unknown> = {}) => ({
   brainGym: false,
   material: false,
   practice: false,
+  program: false,
+  nextProgram: target({ contentId: 3, title: "Reading Habits 2", shortName: "LBI", hasVideo: false }),
   nextMaterial: target(),
   nextPractice: target({ contentId: 80, title: "Latihan PU 8" }),
   ...patch,
 });
 
 describe("habitItems", () => {
-  test("describes Brain Gym by its session, not by its score", () => {
+  test("shows the Brain Gym total score once there is one", () => {
+    expect(habitItems(data(), 340)[0]!.hint).toBe("5 soal, total skor 340");
+    expect(habitItems(data({ brainGym: true }), 340)[0]!.hint).toBe("Beres, total skor 340");
     expect(habitItems(data())[0]!.hint).toBe("5 soal, 10 menit");
-    expect(habitItems(data({ brainGym: true }))[0]!.hint).toBe("Beres hari ini");
+  });
+
+  test("adds today's program as the fourth mission", () => {
+    const program = habitItems(data())[3]!;
+    expect([program.label, program.hint, program.to]).toEqual([
+      "Reading Habits",
+      "Reading Habits 2",
+      "/classes/LBI/3/notes",
+    ]);
+    const done = habitItems(data({ program: true }))[3]!;
+    expect([done.label, done.hint, done.done]).toEqual(["Program habit", "Beres hari ini", true]);
+  });
+
+  test("names Anti Burnout and marks a repeat", () => {
+    const program = habitItems(
+      data({ nextProgram: target({ title: "Kenali Burnout", shortName: "HAB", review: true }) }),
+    )[3]!;
+    expect([program.label, program.hint]).toEqual(["Anti Burnout", "Ulang: Kenali Burnout"]);
+  });
+
+  test("leaves the program mission out when there is nothing to open", () => {
+    expect(habitItems(data({ nextProgram: null })).map((item) => item.key)).toEqual([
+      "brainGym",
+      "material",
+      "practice",
+    ]);
   });
 
   test("points each habit at the next unfinished thing", () => {
@@ -50,13 +79,13 @@ describe("habitItems", () => {
 
   test("marks finished habits and sends a finished Brain Gym to its result", () => {
     const items = habitItems(data({ brainGym: true, material: true, nextMaterial: target({ review: true }) }));
-    expect(items.map((item) => item.done)).toEqual([true, true, false]);
+    expect(items.map((item) => item.done)).toEqual([true, true, false, false]);
     expect(items[0]!.to).toBe("/dashboard/flashcard/result");
     expect([items[1]!.label, items[1]!.hint]).toEqual(["Belajar 1 materi", "Beres hari ini"]);
   });
 
   test("falls back to the class list without a target", () => {
-    const [, material, practice] = habitItems(data({ nextMaterial: null, nextPractice: undefined }));
+    const [, material, practice] = habitItems(data({ nextMaterial: null, nextPractice: undefined, nextProgram: null }));
     expect([material!.to, practice!.to]).toEqual(["/classes", "/classes"]);
     expect(material!.hint).toBe("Pilih materi di kelas");
   });

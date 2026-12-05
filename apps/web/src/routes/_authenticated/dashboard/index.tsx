@@ -29,7 +29,6 @@ import { Announcement } from "../-components/announcement";
 import { LastClasses } from "../-components/last-classes";
 import { LiveClass } from "../-components/live-class";
 import { NearestEvents } from "../-components/nearest-events";
-import { HabitPrograms } from "../-components/habit-programs";
 import { HabitToday } from "../-components/habit-today";
 import { UserProgress } from "../-components/user-progress";
 import { PWATutorialDialog } from "./-components/pwa-tutorial-dialog";
@@ -270,8 +269,6 @@ function RouteComponent() {
           </section>
 
           <HabitToday />
-
-          <HabitPrograms />
 
           {session?.user.isPremium && showPremiumBanner ? (
             <div className="flex flex-col gap-10">

@@ -16,6 +16,13 @@ function firstRow(result: unknown) {
   return (rows?.[0] ?? null) as Row | null;
 }
 
+/** Materi program habit (Reading Habits, Mabok Vocab, Anti Burnout), dihitung sebagai misi tersendiri. */
+const isProgram = sql`(
+	s.short_name = 'HAB'
+	or (s.short_name = 'LBI' and c.title ilike 'reading habit%')
+	or (s.short_name = 'LBing' and c.title ilike 'mabok vocab%')
+)`;
+
 const lastSubtest = (userId: string) => sql`(
 	select c2.subtest_id from recent_content_view r
 	join content_item c2 on c2.id = r.content_item_id
@@ -41,7 +48,7 @@ export async function findNextMaterial(db: DrizzleDatabase, userId: string, hasF
 			left join video_material vm on vm.content_item_id = c.id
 			left join note_material nm on nm.content_item_id = c.id
 			left join user_progress p on p.content_item_id = c.id and p.user_id = ${userId}
-			where (vm.id is not null or nm.id is not null) and ${accessible(hasFullAccess)}
+			where (vm.id is not null or nm.id is not null) and ${accessible(hasFullAccess)} and not ${isProgram}
 			order by "review",
 				case when coalesce(p.video_completed or p.note_completed, false) then p.updated_at end,
 				(s.id is not distinct from ${lastSubtest(userId)}) desc,
@@ -87,4 +94,53 @@ export async function findNextPractice(db: DrizzleDatabase, userId: string, hasF
   );
   if (!row) return null;
   return { contentId: Number(row.contentId), title: row.title, shortName: row.shortName, review: Boolean(row.review) };
+}
+
+/** Apakah hari ini sudah membuka materi biasa, dan materi program. */
+export async function findStudiedToday(db: DrizzleDatabase, userId: string, start: Date) {
+  const studied = sql`select 1 from user_progress p
+		join content_item c on c.id = p.content_item_id
+		join subtest s on s.id = c.subtest_id
+		where p.user_id = ${userId} and (p.video_completed or p.note_completed)
+			and p.updated_at >= ${start.toISOString()}`;
+  const row = firstRow(
+    await db.execute(sql`
+			select exists (${studied} and not ${isProgram}) as "material",
+				exists (${studied} and ${isProgram}) as "program"
+		`),
+  ) as unknown as { material: boolean; program: boolean } | null;
+  return { material: Boolean(row?.material), program: Boolean(row?.program) };
+}
+
+/**
+ * Materi program berikutnya: dari program giliran hari ini kalau bisa diakses, yang belum dibuka dulu.
+ * Kalau sudah habis, yang paling lama tidak disentuh ditawarkan untuk diulang.
+ */
+export async function findNextProgram(db: DrizzleDatabase, userId: string, hasFullAccess: boolean, todays: string) {
+  const row = firstRow(
+    await db.execute(sql`
+			select c.id as "contentId", c.title, s.short_name as "shortName",
+				vm.id is not null as "hasVideo",
+				coalesce(p.video_completed or p.note_completed, false) as "review"
+			from content_item c
+			join subtest s on s.id = c.subtest_id
+			left join video_material vm on vm.content_item_id = c.id
+			left join note_material nm on nm.content_item_id = c.id
+			left join user_progress p on p.content_item_id = c.id and p.user_id = ${userId}
+			where (vm.id is not null or nm.id is not null) and ${accessible(hasFullAccess)} and ${isProgram}
+			order by (s.short_name = ${todays}) desc,
+				"review",
+				case when coalesce(p.video_completed or p.note_completed, false) then p.updated_at end,
+				s."order", c."order"
+			limit 1
+		`),
+  );
+  if (!row) return null;
+  return {
+    contentId: Number(row.contentId),
+    title: row.title,
+    shortName: row.shortName,
+    hasVideo: Boolean(row.hasVideo),
+    review: Boolean(row.review),
+  };
 }

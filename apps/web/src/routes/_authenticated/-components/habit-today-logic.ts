@@ -1,4 +1,4 @@
-export type HabitKey = "brainGym" | "material" | "practice";
+export type HabitKey = "brainGym" | "material" | "practice" | "program";
 
 export type HabitTarget = {
   contentId: number;
@@ -11,6 +11,7 @@ export type HabitTarget = {
 export type HabitData = Record<HabitKey, boolean> & {
   nextMaterial?: HabitTarget | null;
   nextPractice?: HabitTarget | null;
+  nextProgram?: HabitTarget | null;
 };
 
 export type HabitItem = {
@@ -23,17 +24,22 @@ export type HabitItem = {
 };
 
 const DONE_HINT = "Beres hari ini";
+const PROGRAM_NAMES: Record<string, string> = { LBI: "Reading Habits", LBing: "Mabok Vocab", HAB: "Anti Burnout" };
 const classPath = (target: HabitTarget) => `/classes/${target.shortName}/${target.contentId}`;
 
-/** Tiga habit harian dan tujuan tautannya: yang berikutnya belum dikerjakan, atau diulang kalau sudah habis. */
-export function habitItems(data: HabitData): HabitItem[] {
-  const { nextMaterial, nextPractice } = data;
+/** Misi habit harian dan tujuan tautannya: yang berikutnya belum dikerjakan, atau diulang kalau sudah habis. */
+export function habitItems(data: HabitData, totalScore = 0): HabitItem[] {
+  const { nextMaterial, nextPractice, nextProgram } = data;
 
-  return [
+  const items: HabitItem[] = [
     {
       key: "brainGym",
       label: "Brain Gym",
-      hint: data.brainGym ? DONE_HINT : "5 soal, 10 menit",
+      hint: totalScore
+        ? `${data.brainGym ? "Beres" : "5 soal"}, total skor ${totalScore}`
+        : data.brainGym
+          ? DONE_HINT
+          : "5 soal, 10 menit",
       done: data.brainGym,
       to: data.brainGym ? "/dashboard/flashcard/result" : "/dashboard/flashcard",
     },
@@ -56,6 +62,20 @@ export function habitItems(data: HabitData): HabitItem[] {
       to: nextPractice ? `${classPath(nextPractice)}/latihan-soal` : "/classes",
     },
   ];
+
+  // Siswa tanpa program yang bisa dibuka tidak diberi misi yang mustahil diselesaikan.
+  if (data.program || nextProgram) {
+    const name = nextProgram ? (PROGRAM_NAMES[nextProgram.shortName] ?? "Program habit") : "Program habit";
+    items.push({
+      key: "program",
+      label: data.program ? "Program habit" : name,
+      hint: data.program ? DONE_HINT : `${nextProgram?.review ? "Ulang: " : ""}${nextProgram?.title ?? ""}`,
+      done: data.program,
+      to: nextProgram ? `${classPath(nextProgram)}/${nextProgram.hasVideo ? "video" : "notes"}` : "/classes",
+    });
+  }
+
+  return items;
 }
 
 /** Posisi hari ini di `weekDays` (Senin = 0), dihitung menurut tanggal Jakarta (UTC+7). */

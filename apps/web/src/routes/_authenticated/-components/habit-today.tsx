@@ -1,5 +1,6 @@
 import {
   ArrowRightIcon,
+  BookOpenTextIcon,
   BrainIcon,
   CheckIcon,
   type Icon,
@@ -14,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
 import { type HabitItem, type HabitKey, habitItems, jakartaWeekdayIndex } from "./habit-today-logic";
+import { habitTodayOptions } from "./habit-today-query";
 import { Accent, SectionCard } from "./section-card";
 
 const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] as const;
@@ -22,25 +24,18 @@ const STEP_STYLE: Record<HabitKey, { icon: Icon; node: string }> = {
   brainGym: { icon: BrainIcon, node: "border-sr-amber bg-sr-sun-500 text-sr-ink" },
   material: { icon: PlayIcon, node: "border-sr-blue-800 bg-sr-blue-500 text-white" },
   practice: { icon: NotePencilIcon, node: "border-sr-orange-700 bg-sr-orange-500 text-white" },
+  program: { icon: BookOpenTextIcon, node: "border-sr-ink bg-sr-blue-700 text-white" },
 };
 
 const TITLE = (
   <>
-    Habit <Accent>hari ini</Accent>
+    Sistem habit <Accent>kamu</Accent>
   </>
 );
 
 export function HabitToday() {
-  // Web bisa tayang lebih dulu daripada API: kalau gagal, bagian ini disembunyikan tanpa notifikasi error.
-  // Diambil ulang setiap dashboard dibuka (supaya centangnya baru), tapi tidak setiap kali pindah tab.
-  const habit = useQuery(
-    orpc.habit.today.queryOptions({
-      retry: false,
-      refetchOnMount: "always",
-      refetchOnWindowFocus: false,
-      meta: { silentError: true },
-    }),
-  );
+  const habit = useQuery(habitTodayOptions());
+  const score = useQuery(orpc.flashcard.score.queryOptions());
   const streak = useQuery(orpc.streak.get.queryOptions());
 
   if (habit.isPending)
@@ -51,7 +46,7 @@ export function HabitToday() {
     );
   if (!habit.data) return null;
 
-  const items = habitItems(habit.data);
+  const items = habitItems(habit.data, score.data?.totalScore);
   const doneCount = items.filter((item) => item.done).length;
   const next = items.find((item) => !item.done);
 
@@ -62,14 +57,14 @@ export function HabitToday() {
         <div className="flex flex-col gap-5 p-4 md:p-6">
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-3">
-              <p className="font-extrabold text-sr-ink md:text-lg">Misi harian</p>
+              <p className="font-extrabold text-sr-ink md:text-lg">Misi hari ini</p>
               <p className="text-sm font-bold text-sr-muted tabular-nums">
                 {doneCount} dari {items.length} selesai
               </p>
             </div>
             <div
               role="progressbar"
-              aria-label="Misi harian selesai"
+              aria-label="Misi hari ini selesai"
               aria-valuemin={0}
               aria-valuemax={items.length}
               aria-valuenow={doneCount}
@@ -84,7 +79,7 @@ export function HabitToday() {
             </div>
           </div>
 
-          <ol className="flex flex-col sm:grid sm:grid-cols-3">
+          <ol className="flex flex-col sm:grid sm:auto-cols-fr sm:grid-flow-col">
             {items.map((item, index) => (
               <Step key={item.key} item={item} current={item.key === next?.key} last={index === items.length - 1} />
             ))}

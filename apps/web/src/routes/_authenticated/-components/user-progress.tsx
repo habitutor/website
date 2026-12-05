@@ -2,10 +2,15 @@ import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { CountUp } from "@/routes/-home/motion-bits";
+import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
+import { habitTodayOptions } from "./habit-today-query";
 import { Accent, SectionCard } from "./section-card";
 
 export const UserProgress = () => {
+  // Brain Gym sudah ada di sistem habit; kartunya baru tampil kalau sistem habit tidak bisa dimuat.
+  const habit = useQuery(habitTodayOptions());
+
   return (
     <SectionCard
       title={
@@ -14,10 +19,10 @@ export const UserProgress = () => {
         </>
       }
     >
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
-        <Flashcard />
+      <div className={cn("grid grid-cols-2 gap-3 md:gap-4", habit.isError && "lg:grid-cols-3")}>
+        {habit.isError && <Flashcard />}
         <Material />
-        <Tryout />
+        <Tryout wide={Boolean(habit.isError)} />
       </div>
     </SectionCard>
   );
@@ -51,11 +56,14 @@ const Material = () => {
   );
 };
 
-const Tryout = () => {
+const Tryout = ({ wide }: { wide: boolean }) => {
   return (
     <Link
       to="/tryout"
-      className="group relative col-span-2 flex min-h-40 sr-lift flex-col overflow-hidden rounded-sr-lg bg-linear-to-br from-sr-ink to-sr-blue-800 p-4 text-white shadow-sr-3 md:p-5 lg:col-span-1 lg:min-h-48"
+      className={cn(
+        "group relative flex sr-lift flex-col overflow-hidden rounded-sr-lg bg-linear-to-br from-sr-ink to-sr-blue-800 p-4 text-white shadow-sr-3 md:p-5",
+        wide ? "col-span-2 min-h-40 lg:col-span-1 lg:min-h-48" : "min-h-48",
+      )}
     >
       <p className="relative text-sm font-semibold text-sr-sun-400">Try Out SNBT</p>
       <p className="relative mt-1 text-base leading-tight font-extrabold md:text-xl">Uji kemampuanmu</p>
