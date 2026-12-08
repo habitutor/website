@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { buildCards, formatClock, reviewQueue, splitVocab, timerFor } from "./study-logic";
+import { buildCards, formatClock, missingMeanings, reviewQueue, splitVocab, timerFor } from "./study-logic";
 
 const p = (text?: string) => ({ type: "paragraph", ...(text ? { content: [{ type: "text", text }] } : {}) });
 const doc = (...content: unknown[]) => ({ type: "doc", content });
@@ -80,21 +80,33 @@ describe("splitVocab", () => {
 });
 
 describe("buildCards", () => {
-  test("prefers the meaning written in the note, then the glossary, and reports the rest", () => {
-    const { cards, missing } = buildCards(
-      [
-        { term: "Crash", meaning: "jatuh" },
-        { term: "Offering", meaning: "" },
-        { term: "Offering", meaning: "" },
-        { term: "Xyz", meaning: "" },
-      ],
-      { offering: "tawaran", crash: "tabrakan" },
-    );
-    expect(cards).toEqual([
+  test("uses the meaning written in the note, once per word, and reports the rest", () => {
+    const { cards, missing } = buildCards([
       { term: "Crash", meaning: "jatuh" },
-      { term: "Offering", meaning: "tawaran" },
+      { term: "crash", meaning: "tabrakan" },
+      { term: "Offering", meaning: "" },
     ]);
-    expect(missing).toEqual(["Xyz"]);
+    expect(cards).toEqual([{ term: "Crash", meaning: "jatuh" }]);
+    expect(missing).toEqual(["Offering"]);
+  });
+});
+
+describe("missingMeanings", () => {
+  test("lists vocabulary words still without a meaning, ignoring ordinary text", () => {
+    expect(
+      missingMeanings(
+        doc(
+          p("Vocabulary Check"),
+          p("● Grandiose : megah"),
+          p("● Upstart :"),
+          p("1. Fodder : "),
+          p("● Cocky :"),
+          p("Teks biasa"),
+        ),
+      ),
+    ).toEqual(["Upstart", "Fodder", "Cocky"]);
+    expect(missingMeanings(doc(p("● Satu : a"), p("● Dua : b"), p("● Tiga : c")))).toEqual([]);
+    expect(missingMeanings(null)).toEqual([]);
   });
 });
 

@@ -1,9 +1,8 @@
-import { lazy, Suspense, useMemo } from "react";
+import { useMemo } from "react";
 import { TiptapRenderer } from "@/components/tiptap/renderer";
 import { splitVocab, timerFor } from "./study-logic";
 import { StudyTimer } from "./study-timer";
-
-const VocabDeck = lazy(() => import("./vocab-deck"));
+import VocabDeck from "./vocab-deck";
 
 /** Isi catatan. Materi Reading Habits dan Mabok Vocab dapat timer; daftar kosakata menjadi latihan kartu. */
 export function StudyNote({ contentId, title, content }: { contentId: string; title: string; content: unknown }) {
@@ -26,9 +25,7 @@ export function StudyNote({ contentId, title, content }: { contentId: string; ti
         return segment.type === "content" ? (
           <TiptapRenderer key={key} content={segment.doc} />
         ) : (
-          <Suspense key={key} fallback={<TiptapRenderer content={segment.doc} />}>
-            <VocabDeck segment={segment} storageKey={`vocab:${key}`} />
-          </Suspense>
+          <VocabDeck key={key} segment={segment} storageKey={`vocab:${key}`} />
         );
       })}
     </>

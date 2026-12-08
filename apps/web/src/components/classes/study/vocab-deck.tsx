@@ -1,7 +1,6 @@
 import { ArrowCounterClockwiseIcon, CheckIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { TiptapRenderer } from "@/components/tiptap/renderer";
-import { GLOSSARY } from "./glossary";
 import { buildCards, reviewQueue, type Segment } from "./study-logic";
 
 type Props = { segment: Extract<Segment, { type: "vocab" }>; storageKey: string };
@@ -23,9 +22,9 @@ function saveKnown(key: string, terms: string[]) {
   }
 }
 
-/** Satu daftar kosakata sebagai latihan kartu. Dimuat belakangan karena membawa kamusnya. */
+/** Satu daftar kosakata sebagai latihan kartu. */
 export default function VocabDeck({ segment, storageKey }: Props) {
-  const { cards, missing } = buildCards(segment.entries, GLOSSARY);
+  const { cards, missing } = buildCards(segment.entries);
   const [known, setKnown] = useState<string[] | null>(null);
   const [queue, setQueue] = useState<number[]>([]);
   const [flipped, setFlipped] = useState(false);

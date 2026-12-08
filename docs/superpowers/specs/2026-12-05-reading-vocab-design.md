@@ -26,3 +26,8 @@ Tanpa migrasi, tanpa halaman admin baru. B (tabel sendiri) lebih lama dan harus 
 - Materi program tidak dihitung dan tidak disarankan sebagai "Belajar 1 materi".
 - Siswa tanpa program yang bisa diakses tidak mendapat misi ke-4.
 - Baris "Program habit lainnya" dihapus. Kartu Brain Gym di "Progres belajar" hanya muncul kalau API habit gagal; skornya tampil di misi Brain Gym.
+
+## Revisi 8 Des: arti ditulis di catatan (disetujui)
+- Kamus di kode dihapus. Arti 1.995 baris kosakata (1.690 kata unik) ditulis sekali ke catatan lewat skrip SQL yang dijalankan pengguna, dengan tabel cadangan `note_material_backup_mabok_vocab`.
+- Halaman admin menolak simpan kalau ada kata di daftar kosakata yang belum punya arti (format `● kata : arti` atau `1. kata : arti`).
+- Arti dibuat oleh AI dengan konteks bacaan; tim akademik membetulkan lewat editor catatan.

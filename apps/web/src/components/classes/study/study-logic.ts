@@ -87,8 +87,8 @@ export function splitVocab(content: unknown): Segment[] {
   return segments;
 }
 
-/** Arti di catatan diutamakan; kalau kosong dicari di kamus. Kata kembar cukup satu kartu. */
-export function buildCards(entries: VocabEntry[], glossary: Record<string, string>) {
+/** Kartu dibuat dari arti yang ditulis di catatan. Kata kembar cukup satu kartu. */
+export function buildCards(entries: VocabEntry[]) {
   const cards: VocabEntry[] = [];
   const missing: string[] = [];
   const seen = new Set<string>();
@@ -96,11 +96,18 @@ export function buildCards(entries: VocabEntry[], glossary: Record<string, strin
     const key = term.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
-    const found = meaning || glossary[key];
-    if (found) cards.push({ term, meaning: found });
+    if (meaning) cards.push({ term, meaning });
     else missing.push(term);
   }
   return { cards, missing };
+}
+
+/** Kata di daftar kosakata yang belum diberi arti. Dipakai halaman admin sebelum menyimpan catatan. */
+export function missingMeanings(content: unknown) {
+  const terms = splitVocab(content).flatMap((segment) =>
+    segment.type === "vocab" ? segment.entries.filter((entry) => !entry.meaning).map((entry) => entry.term) : [],
+  );
+  return [...new Set(terms)];
 }
 
 /** Kartu yang sudah hafal keluar dari antrean; yang belum pindah ke belakang. */
