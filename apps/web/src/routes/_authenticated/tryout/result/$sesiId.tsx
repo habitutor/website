@@ -242,6 +242,11 @@ function TryoutResultPage() {
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button variant="outline" className="rounded-full" asChild>
+            <Link to="/buku-soal-salah" search={{ source: "tryout" }}>
+              Ulangi soal yang salah
+            </Link>
+          </Button>
+          <Button variant="outline" className="rounded-full" asChild>
             <Link to="/tryout">Daftar Try Out</Link>
           </Button>
           <Button className="rounded-full" asChild>

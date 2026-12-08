@@ -1,15 +1,19 @@
-import { ArrowRightIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { CountUp } from "@/routes/-home/motion-bits";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
+import { useMastered } from "@/routes/_authenticated/buku-soal-salah/-components/use-mastered";
 import { habitTodayOptions } from "./habit-today-query";
 import { Accent, SectionCard } from "./section-card";
 
 export const UserProgress = () => {
   // Brain Gym sudah ada di sistem habit; kartunya baru tampil kalau sistem habit tidak bisa dimuat.
   const habit = useQuery(habitTodayOptions());
+  // Web bisa tayang lebih dulu daripada API: kalau gagal, kartu Buku Soal Salahku tidak ditampilkan.
+  const wrong = useQuery(orpc.wrongAnswers.summary.queryOptions({ retry: false, meta: { silentError: true } }));
+  const cards = (habit.isError ? 1 : 0) + 2 + (wrong.data ? 1 : 0);
 
   return (
     <SectionCard
@@ -19,10 +23,17 @@ export const UserProgress = () => {
         </>
       }
     >
-      <div className={cn("grid grid-cols-2 gap-3 md:gap-4", habit.isError && "lg:grid-cols-3")}>
+      <div
+        className={cn(
+          "grid grid-cols-2 gap-3 md:gap-4",
+          cards === 3 && "lg:grid-cols-3",
+          cards === 4 && "lg:grid-cols-4",
+        )}
+      >
         {habit.isError && <Flashcard />}
         <Material />
-        <Tryout wide={Boolean(habit.isError)} />
+        {wrong.data && <WrongAnswers keys={wrong.data.keys} locked={wrong.data.locked} />}
+        <Tryout wide={cards === 3} />
       </div>
     </SectionCard>
   );
@@ -56,6 +67,40 @@ const Material = () => {
   );
 };
 
+const WrongAnswers = ({ keys, locked }: { keys: string[]; locked: boolean }) => {
+  const { mastered } = useMastered();
+  const open = keys.filter((key) => !mastered.has(key)).length;
+
+  return (
+    <Link
+      to="/buku-soal-salah"
+      className="group relative flex min-h-48 sr-lift flex-col overflow-hidden rounded-sr-lg bg-linear-to-br from-sr-orange-500 to-sr-orange-700 p-4 text-white shadow-sr-2 md:p-5"
+    >
+      <p className="relative text-sm font-semibold text-white/95">Buku Soal Salahku</p>
+      <p className="relative mt-1 text-4xl font-extrabold md:text-5xl">
+        <CountUp to={open} />
+      </p>
+      <p className="relative text-xs font-semibold text-white/90">soal belum dikuasai</p>
+      <span className="relative z-10 mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-white/20 px-3 py-1.5 text-sm font-bold ring-1 ring-white/25 transition-colors group-hover:bg-white/30">
+        {locked ? (
+          <>
+            <LockSimpleIcon weight="fill" className="size-4" /> Premium
+          </>
+        ) : (
+          <>
+            Ulangi <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </>
+        )}
+      </span>
+      <img
+        src="/avatar/confused-avatar.webp"
+        alt=""
+        className="pointer-events-none absolute right-0 bottom-0 h-16 w-auto origin-bottom object-contain transition-transform duration-500 ease-sr-spring motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-3 sm:h-20 md:right-2 md:h-28"
+      />
+    </Link>
+  );
+};
+
 const Tryout = ({ wide }: { wide: boolean }) => {
   return (
     <Link
@@ -66,7 +111,9 @@ const Tryout = ({ wide }: { wide: boolean }) => {
       )}
     >
       <p className="relative text-sm font-semibold text-sr-sun-400">Try Out SNBT</p>
-      <p className="relative mt-1 text-sm leading-tight font-extrabold [overflow-wrap:normal] sm:text-base md:text-xl">Uji kemampuanmu</p>
+      <p className="relative mt-1 text-sm leading-tight font-extrabold [overflow-wrap:normal] sm:text-base md:text-xl">
+        Uji kemampuanmu
+      </p>
       <span className="relative z-10 mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-sr-sun-500 px-3 py-1.5 text-sm font-bold text-sr-ink shadow-sr-sun transition-colors group-hover:bg-sr-sun-400">
         Mulai <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />
       </span>

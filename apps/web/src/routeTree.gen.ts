@@ -31,6 +31,7 @@ import { Route as PtntourIndexRouteImport } from './routes/ptntour/index'
 import { Route as PtntourSlugRouteImport } from './routes/ptntour/$slug'
 import { Route as RCodeRouteImport } from './routes/r.$code'
 import { Route as AuthenticatedAffiliateIndexRouteImport } from './routes/_authenticated/affiliate/index'
+import { Route as AuthenticatedBukuSoalSalahIndexRouteImport } from './routes/_authenticated/buku-soal-salah/index'
 import { Route as AuthenticatedClassesIndexRouteImport } from './routes/_authenticated/classes/index'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedLatihanSoalIndexRouteImport } from './routes/_authenticated/latihan-soal/index'
@@ -191,6 +192,12 @@ const AuthenticatedAffiliateIndexRoute =
   AuthenticatedAffiliateIndexRouteImport.update({
     id: '/affiliate/',
     path: '/affiliate/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedBukuSoalSalahIndexRoute =
+  AuthenticatedBukuSoalSalahIndexRouteImport.update({
+    id: '/buku-soal-salah/',
+    path: '/buku-soal-salah/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedClassesIndexRoute =
@@ -520,6 +527,7 @@ export interface FileRoutesByFullPath {
   '/admin/tryout/passing-grade': typeof AdminTryoutPassingGradeRoute
   '/ptntour/$slug/success': typeof PtntourSlugSuccessRoute
   '/affiliate/': typeof AuthenticatedAffiliateIndexRoute
+  '/buku-soal-salah/': typeof AuthenticatedBukuSoalSalahIndexRoute
   '/classes/': typeof AuthenticatedClassesIndexRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/latihan-soal/': typeof AuthenticatedLatihanSoalIndexRoute
@@ -590,6 +598,7 @@ export interface FileRoutesByTo {
   '/admin/tryout/passing-grade': typeof AdminTryoutPassingGradeRoute
   '/ptntour/$slug/success': typeof PtntourSlugSuccessRoute
   '/affiliate': typeof AuthenticatedAffiliateIndexRoute
+  '/buku-soal-salah': typeof AuthenticatedBukuSoalSalahIndexRoute
   '/classes': typeof AuthenticatedClassesIndexRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/latihan-soal': typeof AuthenticatedLatihanSoalIndexRoute
@@ -667,6 +676,7 @@ export interface FileRoutesById {
   '/admin/tryout/passing-grade': typeof AdminTryoutPassingGradeRoute
   '/ptntour/$slug/success': typeof PtntourSlugSuccessRoute
   '/_authenticated/affiliate/': typeof AuthenticatedAffiliateIndexRoute
+  '/_authenticated/buku-soal-salah/': typeof AuthenticatedBukuSoalSalahIndexRoute
   '/_authenticated/classes/': typeof AuthenticatedClassesIndexRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/latihan-soal/': typeof AuthenticatedLatihanSoalIndexRoute
@@ -743,6 +753,7 @@ export interface FileRouteTypes {
     | '/admin/tryout/passing-grade'
     | '/ptntour/$slug/success'
     | '/affiliate/'
+    | '/buku-soal-salah/'
     | '/classes/'
     | '/dashboard/'
     | '/latihan-soal/'
@@ -813,6 +824,7 @@ export interface FileRouteTypes {
     | '/admin/tryout/passing-grade'
     | '/ptntour/$slug/success'
     | '/affiliate'
+    | '/buku-soal-salah'
     | '/classes'
     | '/dashboard'
     | '/latihan-soal'
@@ -889,6 +901,7 @@ export interface FileRouteTypes {
     | '/admin/tryout/passing-grade'
     | '/ptntour/$slug/success'
     | '/_authenticated/affiliate/'
+    | '/_authenticated/buku-soal-salah/'
     | '/_authenticated/classes/'
     | '/_authenticated/dashboard/'
     | '/_authenticated/latihan-soal/'
@@ -1095,6 +1108,13 @@ declare module '@tanstack/react-router' {
       path: '/affiliate'
       fullPath: '/affiliate/'
       preLoaderRoute: typeof AuthenticatedAffiliateIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/buku-soal-salah/': {
+      id: '/_authenticated/buku-soal-salah/'
+      path: '/buku-soal-salah'
+      fullPath: '/buku-soal-salah/'
+      preLoaderRoute: typeof AuthenticatedBukuSoalSalahIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/classes/': {
@@ -1506,6 +1526,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedTryoutSessionRoute: typeof AuthenticatedTryoutSessionRoute
   AuthenticatedTryoutTestRoute: typeof AuthenticatedTryoutTestRoute
   AuthenticatedAffiliateIndexRoute: typeof AuthenticatedAffiliateIndexRoute
+  AuthenticatedBukuSoalSalahIndexRoute: typeof AuthenticatedBukuSoalSalahIndexRoute
   AuthenticatedClassesIndexRoute: typeof AuthenticatedClassesIndexRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedLatihanSoalIndexRoute: typeof AuthenticatedLatihanSoalIndexRoute
@@ -1534,6 +1555,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedTryoutSessionRoute: AuthenticatedTryoutSessionRoute,
   AuthenticatedTryoutTestRoute: AuthenticatedTryoutTestRoute,
   AuthenticatedAffiliateIndexRoute: AuthenticatedAffiliateIndexRoute,
+  AuthenticatedBukuSoalSalahIndexRoute: AuthenticatedBukuSoalSalahIndexRoute,
   AuthenticatedClassesIndexRoute: AuthenticatedClassesIndexRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   AuthenticatedLatihanSoalIndexRoute: AuthenticatedLatihanSoalIndexRoute,
