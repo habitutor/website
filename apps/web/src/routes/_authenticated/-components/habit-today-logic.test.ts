@@ -38,6 +38,12 @@ describe("habitItems", () => {
     expect([done.label, done.hint, done.done]).toEqual(["Mabok Vocab", "Selesai hari ini", true]);
   });
 
+  test("links a finished program to the program it is named after", () => {
+    // Giliran hari ini Reading Habits (LBI), tapi siswa membuka Mabok Vocab.
+    expect(habitItems(data({ program: true, programName: "LBing" }))[3]!.to).toBe("/classes/LBing");
+    expect(habitItems(data({ program: true, programName: "LBI" }))[3]!.to).toBe("/classes/LBI/3/notes");
+  });
+
   test("names Anti Burnout and marks a repeat", () => {
     const program = habitItems(
       data({ nextProgram: target({ title: "Kenali Burnout", shortName: "HAB", review: true }) }),

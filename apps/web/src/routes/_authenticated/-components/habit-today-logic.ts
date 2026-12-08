@@ -74,7 +74,13 @@ export function habitItems(data: HabitData, totalScore = 0): HabitItem[] {
       label: name,
       hint: data.program ? DONE_HINT : `${nextProgram?.review ? "Ulang: " : ""}${nextProgram?.title ?? ""}`,
       done: data.program,
-      to: nextProgram ? `${classPath(nextProgram)}/${nextProgram.hasVideo ? "video" : "notes"}` : "/classes",
+      // Tautan harus menuju program yang namanya tertulis; kalau beda dengan giliran hari ini, ke kelasnya.
+      to:
+        nextProgram && nextProgram.shortName === shortName
+          ? `${classPath(nextProgram)}/${nextProgram.hasVideo ? "video" : "notes"}`
+          : shortName
+            ? `/classes/${shortName}`
+            : "/classes",
     });
   }
 
