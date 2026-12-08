@@ -43,7 +43,7 @@ export const PREMIUM_DATA = {
     },
   ] satisfies Benefit[],
   comingSoon: {
-    label: "Segera hadir, September",
+    label: "Segera hadir",
     description:
       "Aplikasi iOS & Android, AI personal tutor, tes minat-jurusan. Daftar sekarang = dapet semuanya otomatis, tanpa bayar lagi.",
   },

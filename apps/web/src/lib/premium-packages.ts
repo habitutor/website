@@ -143,7 +143,7 @@ export const PREMIUM_PRICING_COPY = {
   features: [
     "200+ video belajar (fundamental, materi prioritas, kelas habit dan anti-burnout)",
     "Belajar dari fundamental dan materi tiap subtest",
-    "Ribuan bank soal per subtes SNBT dari yang mudah sampai HOTS",
+    "Ribuan bank soal SNBT",
     "20x try out soal asli SNBT tahun-tahun lalu + analisis detail",
     "150+ sesi live: bahas materi, soal asli, masterclass, mentoring bulanan dan mingguan, TKA",
     "TKA INTENSIF: Modul, latihan soal, dan 40+ live class TKA wajib dan pilihan",
