@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { PassingGradeImportDialog } from "./-components/passing-grade-import-dialog";
 import { PassingGradePasteDialog } from "./-components/passing-grade-paste-dialog";
+import { PengaturanPeluangCard } from "./-components/pengaturan-peluang-card";
 
 export const Route = createFileRoute("/admin/tryout/passing-grade")({
   component: PassingGradePage,
@@ -74,6 +75,8 @@ function PassingGradePage() {
             </DialogContent>
           </Dialog>
         </AdminHeader>
+
+        <PengaturanPeluangCard />
 
         <div className="space-y-4">
           {isPending ? (
@@ -410,6 +413,10 @@ function ProgramStudiForm({
 }) {
   const [nama, setNama] = useState(prodi?.nama || "");
   const [passedGrade, setPassedGrade] = useState<number | "">(prodi?.passedGrade ?? "");
+  const [dayaTampung, setDayaTampung] = useState(prodi?.dayaTampung?.toString() ?? "");
+  const [peminat, setPeminat] = useState(prodi?.peminat?.toString() ?? "");
+  const [sumber, setSumber] = useState(prodi?.sumber ?? "");
+  const [tahun, setTahun] = useState(prodi?.tahun?.toString() ?? "");
 
   const createMutation = useMutation(
     orpc.admin.universitas.programStudi.create.mutationOptions({
@@ -443,10 +450,20 @@ function ProgramStudiForm({
     e.preventDefault();
     if (!nama.trim() || passedGrade === "") return;
 
+    const angkaAtauKosong = (teks: string) => (teks.trim() === "" ? null : Number(teks));
+    const data = {
+      nama,
+      passedGrade: Number(passedGrade),
+      dayaTampung: angkaAtauKosong(dayaTampung),
+      peminat: angkaAtauKosong(peminat),
+      sumber: sumber.trim() || null,
+      tahun: angkaAtauKosong(tahun),
+    };
+
     if (prodi) {
-      updateMutation.mutate({ id: prodi.id.toString(), nama, passedGrade: Number(passedGrade) });
+      updateMutation.mutate({ id: prodi.id.toString(), ...data });
     } else {
-      createMutation.mutate({ univId, nama, passedGrade: Number(passedGrade) });
+      createMutation.mutate({ univId, ...data });
     }
   };
 
@@ -471,6 +488,27 @@ function ProgramStudiForm({
           placeholder="Contoh: 750"
           required
         />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {(
+          [
+            ["daya", "Daya tampung (opsional)", dayaTampung, setDayaTampung, "number"],
+            ["peminat", "Peminat (opsional)", peminat, setPeminat, "number"],
+            ["sumber", "Sumber data (opsional)", sumber, setSumber, "text"],
+            ["tahun", "Tahun data (opsional)", tahun, setTahun, "number"],
+          ] as const
+        ).map(([kunci, label, nilai, ubah, jenis]) => (
+          <div key={kunci} className="space-y-2">
+            <Label htmlFor={`prodi-${kunci}`}>{label}</Label>
+            <Input
+              id={`prodi-${kunci}`}
+              type={jenis}
+              min={jenis === "number" ? 0 : undefined}
+              value={nilai}
+              onChange={(e) => ubah(e.target.value)}
+            />
+          </div>
+        ))}
       </div>
       <Button type="submit" className="w-full" disabled={isPending}>
         {isPending ? "Menyimpan..." : "Simpan"}

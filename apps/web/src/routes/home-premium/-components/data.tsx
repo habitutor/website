@@ -18,7 +18,7 @@ export const PREMIUM_DATA = {
     priceSuffix: "sekali bayar, pilih masa aktif yang pas buat lo!",
     cta: "Daftar Sekarang",
   },
-  proofPoints: ["Lebih dari 60% siswa Habitutor yang melapor lolos PTN di SNBT 2026 — hampir 2x rata-rata nasional."],
+  proofPoints: ["Lebih dari 60% siswa Habitutor yang melapor lolos PTN di SNBT 2026, hampir 2x rata-rata nasional."],
   benefits: [
     {
       icon: BooksIcon,

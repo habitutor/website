@@ -5,6 +5,25 @@ const existing = [{ id: 1, nama: "Ilmu Komputer", passedGrade: 744 }];
 const statuses = (text: string) => planPassingGradePaste(text, existing).map((row) => row.status);
 
 describe("planPassingGradePaste", () => {
+  test("daya tampung dan peminat opsional di kolom ketiga dan keempat", () => {
+    expect(planPassingGradePaste("Hukum\t680\t120\t2.500\nSejarah\t600\t40", [])).toEqual([
+      { status: "baru", line: 1, nama: "Hukum", passedGrade: 680, dayaTampung: 120, peminat: 2500 },
+      { status: "baru", line: 2, nama: "Sejarah", passedGrade: 600, dayaTampung: 40 },
+    ]);
+  });
+
+  test("hanya daya tampung yang berubah tetap dianggap perubahan, kolom kosong tidak menimpa", () => {
+    const lama = [{ id: 1, nama: "Hukum", passedGrade: 680, dayaTampung: 100, peminat: 900 }];
+
+    expect(planPassingGradePaste("Hukum\t680\t120", lama)[0]).toMatchObject({ status: "berubah", dayaTampung: 120 });
+    expect(planPassingGradePaste("Hukum\t680\t\t", lama)[0]?.status).toBe("sama");
+  });
+
+  test("menolak angka daya tampung yang bukan bilangan bulat dan lebih dari empat kolom", () => {
+    expect(statuses("Hukum\t680\tbanyak")).toEqual(["salah"]);
+    expect(statuses("Hukum\t680\t1\t2\t3")).toEqual(["salah"]);
+  });
+
   test("reads two columns pasted from Excel", () => {
     expect(planPassingGradePaste("Hukum\t680\r\nPendidikan Dokter\t729\r\n", existing)).toEqual([
       { status: "baru", line: 1, nama: "Hukum", passedGrade: 680 },
@@ -43,7 +62,7 @@ describe("planPassingGradePaste", () => {
     ["Hukum\t-1", "negative grade"],
     ["Hukum\t1001", "grade above 1000"],
     ["\t680", "empty name"],
-    ["Hukum\t680\t12", "three columns"],
+    ["Hukum\t680\t1\t2\t3", "five columns"],
   ])("rejects %p (%s)", (line) => {
     expect(statuses(`Manajemen\t672\n${line}`)).toEqual(["baru", "salah"]);
   });

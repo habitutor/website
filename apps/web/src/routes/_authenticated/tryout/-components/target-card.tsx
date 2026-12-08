@@ -1,4 +1,4 @@
-import { ArrowRightIcon, TargetIcon } from "@phosphor-icons/react";
+import { TargetIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -6,11 +6,20 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
 import { compareWithTarget, matchProfileTarget, recentUtbkScore } from "../-target";
+import { PeluangInfo } from "./peluang-info";
 
 type University = {
   id: number;
   namaUniv: string;
-  programStudi: Array<{ id: number; nama: string; passedGrade: number }>;
+  programStudi: Array<{
+    id: number;
+    nama: string;
+    passedGrade: number;
+    dayaTampung?: number | null;
+    peminat?: number | null;
+    sumber?: string | null;
+    tahun?: number | null;
+  }>;
 };
 
 const SELECT_CLASS =
@@ -23,6 +32,7 @@ export function TargetCard({ universities, onStartTryout }: { universities: Univ
   // Sumber skor sama dengan grafik perkembangan di tab Hasil, supaya angkanya tidak pernah berbeda.
   const progress = useQuery(orpc.tryout.progress.queryOptions());
   const profile = useQuery(orpc.profile.me.queryOptions());
+  const pengaturanPeluang = useQuery({ ...orpc.tryout.target.peluang.queryOptions(), retry: false });
   const [editing, setEditing] = useState(false);
 
   const save = useMutation(
@@ -47,6 +57,10 @@ export function TargetCard({ universities, onStartTryout }: { universities: Univ
           programStudiId: fromProfile.prodi.id,
           nama: fromProfile.prodi.nama,
           passedGrade: fromProfile.prodi.passedGrade,
+          dayaTampung: fromProfile.prodi.dayaTampung,
+          peminat: fromProfile.prodi.peminat,
+          sumber: fromProfile.prodi.sumber,
+          tahun: fromProfile.prodi.tahun,
           namaUniv: fromProfile.university.namaUniv,
         }
       : null);
@@ -115,17 +129,19 @@ export function TargetCard({ universities, onStartTryout }: { universities: Univ
           )}
         >
           {result.status === "above"
-            ? `Skormu sudah ${result.points} poin di atas passing grade. Pertahankan!`
+            ? `Skormu sudah ${result.points} poin di atas passing grade.`
             : `Kurang ${result.points} poin lagi. Ayo kejar!`}
         </p>
       ) : (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-sr-md bg-sr-blue-50 px-4 py-3 text-sm text-sr-ink">
           <span>Kerjakan try out UTBK dulu untuk melihat selisih skormu.</span>
           <Button size="sm" onClick={onStartTryout}>
-            Lihat try out <ArrowRightIcon className="ml-1" />
+            Lihat try out
           </Button>
         </div>
       )}
+
+      <PeluangInfo skor={mine} prodi={shown} pengaturan={pengaturanPeluang.data} />
     </section>
   );
 }

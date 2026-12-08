@@ -9,44 +9,12 @@ import {
   tryoutSubtes,
 } from "@habitutor/db/schema/tryout";
 import { user } from "@habitutor/db/schema/user";
-import { and, desc, eq, gt, sql } from "drizzle-orm";
-import { fisherYatesShuffle, hitungRataRataSkor, hitungSkorSkala, TryoutError } from "./logic";
+import { and, desc, eq, gt } from "drizzle-orm";
+import { fisherYatesShuffle, hitungSkorSkala, TryoutError } from "./logic";
 import { canViewFreemiumPembahasan } from "./freemium-logic";
+import { peringkatRepo } from "./peringkat-repo";
+import { getSkalaTryout, hitungTotalSkorSkala } from "./skala";
 import { freemiumRepo } from "./freemium-repo";
-
-type SkalaTryout = { poinMaksimal: Map<string, number>; jumlahSubtes: number };
-
-/** Poin maksimal tiap subtes (jumlah poin semua soal) dan jumlah subtes dalam satu tryout. */
-async function getSkalaTryout(db: DrizzleDatabase, tryoutId: string): Promise<SkalaTryout> {
-  const [poinRows, subtesRows] = await Promise.all([
-    db
-      .select({
-        subtesId: tryoutSoal.subtesId,
-        poinMaksimal: sql<number>`COALESCE(SUM(${tryoutSoal.poin}), 0)`.mapWith(Number),
-      })
-      .from(tryoutSoal)
-      .innerJoin(tryoutSubtes, eq(tryoutSoal.subtesId, tryoutSubtes.id))
-      .where(eq(tryoutSubtes.tryoutId, tryoutId))
-      .groupBy(tryoutSoal.subtesId),
-    db.select({ id: tryoutSubtes.id }).from(tryoutSubtes).where(eq(tryoutSubtes.tryoutId, tryoutId)),
-  ]);
-
-  return {
-    poinMaksimal: new Map(poinRows.map((row) => [row.subtesId, row.poinMaksimal] as const)),
-    jumlahSubtes: subtesRows.length,
-  };
-}
-
-/** Total skor skala 200-800 = rata-rata skor subtes; subtes yang belum dikerjakan dihitung 200. */
-function hitungTotalSkorSkala(
-  sesiSubtes: Array<{ subtesId: string; skorSubtes: number | null }>,
-  skala: SkalaTryout | undefined,
-): number {
-  const skorTiapSubtes = sesiSubtes.map((ss) =>
-    hitungSkorSkala(ss.skorSubtes ?? 0, skala?.poinMaksimal.get(ss.subtesId) ?? 0),
-  );
-  return hitungRataRataSkor(skorTiapSubtes, skala?.jumlahSubtes ?? skorTiapSubtes.length);
-}
 
 type TryoutQuestionItem = {
   sesiSoalId: string;
@@ -623,28 +591,9 @@ export const tryoutRepo = {
     const skala = await getSkalaTryout(db, sesi.tryoutId);
     const totalSkor = hitungTotalSkorSkala(allSubtesScores, skala);
 
-    // Hitung peringkat: bandingkan total skor skala semua sesi pada tryout yang sama
-    const semuaSubtesTryout = await db
-      .select({
-        sesiId: tryoutSesi.id,
-        subtesId: tryoutSesiSubtes.subtesId,
-        skorSubtes: tryoutSesiSubtes.skorSubtes,
-      })
-      .from(tryoutSesi)
-      .leftJoin(tryoutSesiSubtes, eq(tryoutSesi.id, tryoutSesiSubtes.sesiId))
-      .where(eq(tryoutSesi.tryoutId, sesi.tryoutId));
-
-    const subtesPerSesi = new Map<string, Array<{ subtesId: string; skorSubtes: number | null }>>();
-    for (const row of semuaSubtesTryout) {
-      const daftar = subtesPerSesi.get(row.sesiId) ?? [];
-      if (row.subtesId !== null) {
-        daftar.push({ subtesId: row.subtesId, skorSubtes: row.skorSubtes });
-      }
-      subtesPerSesi.set(row.sesiId, daftar);
-    }
-
-    const totalSemuaSesi = [...subtesPerSesi.values()].map((daftar) => hitungTotalSkorSkala(daftar, skala));
-    const ranking = totalSemuaSesi.filter((skor) => skor > totalSkor).length + 1;
+    // Aturan peringkat ada di hitungPeringkat: hanya sesi berakhir yang ada jawabannya, satu per siswa.
+    const { posisi, peserta } = await peringkatRepo.posisiSesi({ db, tryoutId: sesi.tryoutId, sesiId, skala });
+    const ranking = posisi?.posisi ?? peserta.filter((item) => item.totalSkor > totalSkor).length + 1;
 
     // Ambil skor per subtes dengan relasi
     const subtesScores = await db.query.tryoutSesiSubtes.findMany({
@@ -703,6 +652,7 @@ export const tryoutRepo = {
       judulTryout: sesi.tryout.judul,
       totalSkor,
       peringkat: ranking,
+      posisi,
       aksesPembahasan,
       freemium: {
         paid: Boolean(freemiumAccess?.paidAt),

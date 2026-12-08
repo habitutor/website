@@ -33,6 +33,16 @@ const data = (riwayat: Progress["riwayat"], selisihTerakhir: number | null): Pro
     : null,
   selisihTerakhir,
   subtesTerlemah: riwayat.at(-1)?.subtes ?? [],
+  peringkatTerakhir: null,
+  kosong: [],
+});
+
+const peringkat = (posisi: number, jumlahPeserta: number) => ({
+  posisi,
+  jumlahPeserta,
+  persenTeratas: null,
+  dariPercobaanPertama: true,
+  skorAcuan: 500,
 });
 
 const banyak = (jumlah: number) =>
@@ -77,8 +87,43 @@ describe("ProgressView", () => {
     expect(html).toMatch(/Selesai<\/dt><dd[^>]*>2</);
   });
 
-  test("skala skor disebutkan supaya grafik tidak salah dibaca", async () => {
-    expect(await render(<ProgressView data={data([sesi(1, 500)], null)} />)).toContain("Skala 200 sampai 800");
+  test("kotak ketiga menampilkan peringkat try out terakhir", async () => {
+    const html = await render(
+      <ProgressView data={{ ...data([sesi(1, 500)], null), peringkatTerakhir: peringkat(1200, 3400) }} />,
+    );
+
+    expect(html).toMatch(/Peringkat terakhir<\/dt><dd[^>]*>1\.200<span[^>]*>\/3\.400</);
+    expect(html).not.toContain("Selesai</dt>");
+  });
+
+  test("tanpa peringkat, kotak ketiga kembali menampilkan jumlah try out selesai", async () => {
+    const html = await render(<ProgressView data={data([sesi(1, 500), sesi(2, 510)], 10)} />);
+
+    expect(html).toMatch(/Selesai<\/dt><dd[^>]*>2</);
+  });
+
+  test("subtes terlemah dengan rekomendasi menautkan langsung ke videonya", async () => {
+    const riwayat = [
+      {
+        ...sesi(1, 400),
+        subtes: [
+          { subtesId: "pk", namaSubtes: "Pengetahuan Kuantitatif", skor: 380 },
+          { subtesId: "pu", namaSubtes: "Penalaran Umum", skor: 420 },
+        ],
+      },
+    ];
+    const html = await render(
+      <ProgressView
+        data={data(riwayat, null)}
+        kelas={[{ shortName: "PK" }, { shortName: "PU" }]}
+        rekomendasi={[{ shortName: "PK", contentId: 42, judul: "Barisan dan Deret" }]}
+      />,
+    );
+
+    expect(html).toContain('href="/classes/pk/42/video"');
+    expect(html).toContain("Tonton: Barisan dan Deret");
+    expect(html).toContain('aria-label="Tonton video Barisan dan Deret untuk Pengetahuan Kuantitatif"');
+    expect(html).toContain('href="/classes/pu"');
   });
 
   test("subtes terlemah menautkan ke hasil try out terakhir", async () => {
@@ -87,7 +132,20 @@ describe("ProgressView", () => {
     expect(html).toContain('href="/tryout/result/sesi-2"');
   });
 
-  test("mengingatkan bahwa tingkat kesulitan tiap try out berbeda", async () => {
-    expect(await render(<ProgressView data={data([sesi(1, 500)], null)} />)).toContain("tingkat kesulitan");
+  test("subtes terlemah yang dikenali menautkan ke kelasnya", async () => {
+    const riwayat = [
+      {
+        ...sesi(1, 400),
+        subtes: [
+          { subtesId: "pk", namaSubtes: "Pengetahuan Kuantitatif", skor: 380 },
+          { subtesId: "x", namaSubtes: "Subtes Bebas", skor: 420 },
+        ],
+      },
+    ];
+    const html = await render(<ProgressView data={data(riwayat, null)} kelas={[{ shortName: "PK" }]} />);
+
+    expect(html).toContain('href="/classes/pk"');
+    expect(html).toContain('aria-label="Buka kelas Pengetahuan Kuantitatif"');
+    expect(html.match(/Buka kelasnya/g)).toHaveLength(1);
   });
 });

@@ -4,6 +4,7 @@ import { ORPCError } from "@orpc/server";
 import { type } from "arktype";
 import { eq } from "drizzle-orm";
 import { authed } from "../../../index";
+import { peluangSettingRepo } from "../../../lib/peluang-setting";
 
 /**
  * Target prodi siswa, beserta data passing grade-nya. null kalau belum memilih.
@@ -59,3 +60,11 @@ export const setTarget = authed
       });
     return { message: "Target disimpan" };
   });
+
+/**
+ * Pengaturan label peluang yang ditetapkan admin.
+ * GET /tryout/target/peluang
+ */
+export const getPeluangSetting = authed
+  .route({ path: "/tryout/target/peluang", method: "GET", tags: ["Tryout"] })
+  .handler(() => peluangSettingRepo.ambil());

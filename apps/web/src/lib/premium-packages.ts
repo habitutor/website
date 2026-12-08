@@ -138,7 +138,7 @@ export function getAccessLabel(pkg: Pick<PremiumPackage, "expiresAt" | "duration
 
 export const PREMIUM_PRICING_COPY = {
   footerNote: "Langsung aktif setelah bayar · QRIS / transfer bank · Sekali bayar, tanpa biaya bulanan",
-  proofStrip: "Lebih dari 60% siswa Habitutor yang melapor lolos PTN di SNBT 2026 — hampir 2x rata-rata nasional.",
+  proofStrip: "Lebih dari 60% siswa Habitutor yang melapor lolos PTN di SNBT 2026, hampir 2x rata-rata nasional.",
   featuresTitle: "Semua paket mendapat fasilitas Premium yang sama (kecuali Live Class di Paket Tanpa Live Class):",
   features: [
     "200+ video belajar (fundamental, materi prioritas, kelas habit dan anti-burnout)",
@@ -146,7 +146,7 @@ export const PREMIUM_PRICING_COPY = {
     "Ribuan bank soal per subtes SNBT dari yang mudah sampai HOTS",
     "20x try out soal asli SNBT tahun-tahun lalu + analisis detail",
     "150+ sesi live: bahas materi, soal asli, masterclass, mentoring bulanan dan mingguan, TKA",
-    "TKA INTENSIF — Modul, latihan soal, dan 40+ live class TKA wajib dan pilihan",
+    "TKA INTENSIF: Modul, latihan soal, dan 40+ live class TKA wajib dan pilihan",
     "Komunitas Discord + grup WA angkatan 2027, ada kuis harian, reminder, bahas soal, dan belajar bareng",
     "Streak harian, progress tracker, template belajar",
     "Mabok vocab & reading habits: meningkatkan skill literasi, vocabulary, dan ketahanan untuk SNBT",

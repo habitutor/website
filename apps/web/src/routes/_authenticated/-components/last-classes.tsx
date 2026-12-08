@@ -1,4 +1,3 @@
-import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { LastContentViewedCard } from "@/components/classes/content";
@@ -48,9 +47,7 @@ export const LastClasses = () => {
             </div>
           </div>
           <Button className="w-full shrink-0 rounded-full sm:w-auto" asChild>
-            <Link to="/classes">
-              Pilih kelas <ArrowRightIcon weight="bold" />
-            </Link>
+            <Link to="/classes">Pilih kelas</Link>
           </Button>
         </div>
       </SectionCard>
@@ -67,9 +64,7 @@ export const LastClasses = () => {
       action={
         // Bentuknya sama dengan tombol "Lihat jadwal" di bagian Live Class.
         <Button className="shrink-0 rounded-full" asChild>
-          <Link to="/classes">
-            Semua kelas <ArrowRightIcon weight="bold" />
-          </Link>
+          <Link to="/classes">Semua kelas</Link>
         </Button>
       }
     >
