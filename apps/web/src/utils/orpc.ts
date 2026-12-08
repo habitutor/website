@@ -11,7 +11,9 @@ import { getApiBaseUrl } from "@/lib/api-base-url";
 const serializer = new StandardRPCJsonSerializer();
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
-    onError: (error) => {
+    onError: (error, query) => {
+      // Query opsional (mis. fitur yang API-nya belum tayang) menangani kegagalannya sendiri.
+      if (query.meta?.silentError) return;
       if (isDefinedError(error))
         toast.error(`${error}`, {
           action: {

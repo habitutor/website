@@ -1,10 +1,14 @@
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  BookOpenTextIcon,
   BrainIcon,
   BuildingsIcon,
   CakeIcon,
   CheckIcon,
+  FireIcon,
+  NotePencilIcon,
+  PlayCircleIcon,
   GoogleLogoIcon,
   GraduationCapIcon,
   type Icon,
@@ -53,6 +57,7 @@ const QUESTION_STEPS = [
   "educationLevel",
   "difficultSubjects",
   "phoneNumber",
+  "habitIntro",
 ] as const;
 
 const TOTAL_STEPS = QUESTION_STEPS.length + 1; // + account creation step
@@ -64,7 +69,19 @@ const STEP_ICONS: Icon[] = [
   StudentIcon,
   BrainIcon,
   PhoneIcon,
+  FireIcon,
   RocketLaunchIcon,
+];
+
+const HABIT_INTRO: { icon: Icon; title: string; detail: string }[] = [
+  { icon: BrainIcon, title: "Brain Gym", detail: "5 soal, maksimal 10 menit." },
+  { icon: PlayCircleIcon, title: "Belajar 1 materi", detail: "Video atau catatan, pilih sendiri." },
+  { icon: NotePencilIcon, title: "Latihan soal kelas", detail: "Praktikkan materi yang baru dipelajari." },
+  {
+    icon: BookOpenTextIcon,
+    title: "Program habit",
+    detail: "Reading Habits, Mabok Vocab (Premium), atau Anti Burnout, bergiliran.",
+  },
 ];
 
 interface OnboardingWizardProps {
@@ -368,6 +385,33 @@ function QuestionStep({
           {answers.phoneNumber.trim().length > 0 && !valid && (
             <p className="text-xs text-red-500">Masukkan nomor HP Indonesia yang valid (contoh: 081234567890).</p>
           )}
+        </StepShell>
+      )}
+
+      {key === "habitIntro" && (
+        <StepShell
+          step={step}
+          title="Kenalan sama Habit Harian"
+          subtitle="Ini yang nunggu kamu di dashboard tiap hari."
+        >
+          <ul className="space-y-2">
+            {HABIT_INTRO.map((habit) => (
+              <li
+                key={habit.title}
+                className="flex items-center gap-3 rounded-sr-md border border-sr-line bg-white p-3"
+              >
+                <habit.icon weight="duotone" className="size-6 shrink-0 text-sr-blue-600" />
+                <span className="min-w-0">
+                  <span className="block text-sm font-extrabold text-sr-ink">{habit.title}</span>
+                  <span className="block text-sm text-sr-muted">{habit.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm leading-relaxed text-sr-ink-2">
+            Streak naik sekali sehari lewat materi kelas, Brain Gym, atau try out. Kalau kelewat sehari, penyelamat
+            streak otomatis dipakai. Maksimal 3, nambah 1 tiap 7 hari.
+          </p>
         </StepShell>
       )}
 

@@ -5,6 +5,7 @@ import { type } from "arktype";
 import { Suspense } from "react";
 import { toast } from "sonner";
 import { AdminContainer, AdminHeader } from "@/components/admin/dashboard-layout";
+import { missingMeanings } from "@/components/classes/study/study-logic";
 import { TiptapSimpleEditor } from "./-components/lazy-tiptap-simple-editor";
 
 import {
@@ -72,6 +73,14 @@ function RouteComponent() {
       content: {} as object,
     },
     onSubmit: async ({ value }) => {
+      // Daftar kosakata dipakai sebagai kartu latihan siswa, jadi tiap kata wajib punya arti.
+      const missing = missingMeanings(value.content);
+      if (missing.length) {
+        toast.error(`${missing.length} kata belum ada artinya`, {
+          description: `${missing.slice(0, 8).join(", ")}${missing.length > 8 ? ", ..." : ""}. Tulis dengan format "● kata : arti".`,
+        });
+        return;
+      }
       saveMutation.mutate({
         id: Number(contentId),
         content: value.content,

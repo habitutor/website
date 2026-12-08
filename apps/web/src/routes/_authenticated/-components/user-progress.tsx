@@ -1,12 +1,16 @@
-import { ArrowRightIcon, EyeIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
 import { CountUp } from "@/routes/-home/motion-bits";
+import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
+import { habitTodayOptions } from "./habit-today-query";
 import { Accent, SectionCard } from "./section-card";
 
 export const UserProgress = () => {
+  // Brain Gym sudah ada di sistem habit; kartunya baru tampil kalau sistem habit tidak bisa dimuat.
+  const habit = useQuery(habitTodayOptions());
+
   return (
     <SectionCard
       title={
@@ -15,10 +19,10 @@ export const UserProgress = () => {
         </>
       }
     >
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        <Flashcard />
+      <div className={cn("grid grid-cols-2 gap-3 md:gap-4", habit.isError && "lg:grid-cols-3")}>
+        {habit.isError && <Flashcard />}
         <Material />
-        <Tryout />
+        <Tryout wide={Boolean(habit.isError)} />
       </div>
     </SectionCard>
   );
@@ -52,14 +56,17 @@ const Material = () => {
   );
 };
 
-const Tryout = () => {
+const Tryout = ({ wide }: { wide: boolean }) => {
   return (
     <Link
       to="/tryout"
-      className="group relative flex min-h-48 sr-lift flex-col overflow-hidden rounded-sr-lg bg-linear-to-br from-sr-ink to-sr-blue-800 p-4 text-white shadow-sr-3 md:p-5"
+      className={cn(
+        "group relative flex sr-lift flex-col overflow-hidden rounded-sr-lg bg-linear-to-br from-sr-ink to-sr-blue-800 p-4 text-white shadow-sr-3 md:p-5",
+        wide ? "col-span-2 min-h-40 lg:col-span-1 lg:min-h-48" : "min-h-48",
+      )}
     >
       <p className="relative text-sm font-semibold text-sr-sun-400">Try Out SNBT</p>
-      <p className="relative mt-1 text-base leading-tight font-extrabold md:text-xl">Uji kemampuanmu</p>
+      <p className="relative mt-1 text-sm leading-tight font-extrabold [overflow-wrap:normal] sm:text-base md:text-xl">Uji kemampuanmu</p>
       <span className="relative z-10 mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-sr-sun-500 px-3 py-1.5 text-sm font-bold text-sr-ink shadow-sr-sun transition-colors group-hover:bg-sr-sun-400">
         Mulai <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />
       </span>
@@ -83,50 +90,24 @@ const Flashcard = () => {
   const totalScore = totalScoreData?.totalScore ?? 0;
 
   return (
-    <div className="group relative col-span-2 flex min-h-56 sr-lift flex-col overflow-hidden rounded-sr-lg sr-card-sun p-5 md:p-6">
-
-      <div className="relative z-10 max-w-[60%] sm:max-w-none sm:pr-40 md:pr-48">
-        <h3 className="text-2xl font-extrabold">Brain Gym</h3>
-        <p className="mt-1 text-sm leading-relaxed text-sr-ink-2 md:text-base">
-          {hasDoneToday
-            ? "Latihan hari ini sudah beres. Lihat hasilnya, yuk!"
-            : "Latihan singkat hari ini biar streak-mu nggak putus."}
-        </p>
-      </div>
-
-      <div className="relative z-10 mt-5 mb-6 flex items-center gap-5">
-        <div>
-          <p className="text-3xl font-extrabold">
-            <CountUp to={session.user.flashcardStreak} />
-          </p>
-          <p className="text-xs font-semibold text-sr-ink-2">hari streak</p>
-        </div>
-        <div className="h-10 w-px bg-sr-ink/15" />
-        <div>
-          <p className="text-3xl font-extrabold">
-            <CountUp to={totalScore} />
-          </p>
-          <p className="text-xs font-semibold text-sr-ink-2">total skor</p>
-        </div>
-      </div>
-
-      <Button variant="darkBlue" className="relative z-10 mt-auto w-fit rounded-full" asChild>
-        {hasDoneToday ? (
-          <Link to="/dashboard/flashcard/result">
-            Lihat hasil <EyeIcon weight="bold" />
-          </Link>
-        ) : (
-          <Link to="/dashboard/flashcard">
-            Mulai latihan <ArrowRightIcon weight="bold" />
-          </Link>
-        )}
-      </Button>
-
+    <Link
+      to={hasDoneToday ? "/dashboard/flashcard/result" : "/dashboard/flashcard"}
+      className="group relative flex min-h-48 sr-lift flex-col overflow-hidden rounded-sr-lg sr-card-sun p-4 md:p-5"
+    >
+      <p className="relative text-sm font-semibold text-sr-ink-2">Brain Gym</p>
+      <p className="relative mt-1 text-4xl font-extrabold md:text-5xl">
+        <CountUp to={totalScore} />
+      </p>
+      <p className="relative text-xs font-semibold text-sr-ink-2">total skor</p>
+      <span className="relative z-10 mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-sr-ink px-3 py-1.5 text-sm font-bold text-white">
+        {hasDoneToday ? "Hasil" : "Latihan"}
+        <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />
+      </span>
       <img
         src="/avatar/brain-gym.webp"
         alt=""
-        className="pointer-events-none absolute right-0 bottom-0 h-40 w-auto origin-bottom translate-y-1 object-contain transition-transform duration-500 ease-sr-spring motion-safe:group-hover:scale-105 motion-safe:group-hover:-rotate-3 sm:right-4 md:h-52"
+        className="pointer-events-none absolute right-0 bottom-0 h-16 w-auto origin-bottom object-contain transition-transform duration-500 ease-sr-spring motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-3 sm:h-20 md:h-28"
       />
-    </div>
+    </Link>
   );
 };
