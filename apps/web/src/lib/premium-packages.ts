@@ -159,7 +159,8 @@ export const PREMIUM_FAQ = [
   {
     id: 1,
     question: "Live class-nya mulai kapan?",
-    answer: "Pertengahan Agustus. Tapi video, bank soal, try out, dan komunitas bisa lo akses langsung hari ini.",
+    answer:
+      "Udah jalan sejak Agustus. Jadwalnya ada di menu Live Class, dan sesi yang kelewat bisa ditonton ulang lewat Live Recording.",
   },
   {
     id: 2,
