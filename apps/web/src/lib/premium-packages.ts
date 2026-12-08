@@ -150,7 +150,7 @@ export const PREMIUM_PRICING_COPY = {
     "Komunitas Discord + grup WA angkatan 2027, ada kuis harian, reminder, bahas soal, dan belajar bareng",
     "Streak harian, progress tracker, template belajar",
     "Mabok vocab & reading habits: meningkatkan skill literasi, vocabulary, dan ketahanan untuk SNBT",
-    "Aplikasi di App Store & Play Store + AI tutor + fitur lainnya: otomatis dapet, tanpa bayar lagi",
+    "Segera hadir: aplikasi iOS & Android dan AI tutor, otomatis dapet tanpa bayar lagi",
     "Fitur dan aplikasi akan terus berkembang selama masa aktif paketmu",
   ],
 } as const;

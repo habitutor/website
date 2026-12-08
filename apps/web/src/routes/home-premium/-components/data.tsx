@@ -30,7 +30,7 @@ export const PREMIUM_DATA = {
     {
       icon: MicrophoneStageIcon,
       iconClassName: "bg-secondary-100 border-secondary-200 text-secondary-1000",
-      title: "150+ sesi live sampai hari-H (mulai pertengahan Agustus)",
+      title: "150+ sesi live sampai hari-H",
       description:
         "Live class, masterclass, mentoring, live TKA. Agustus–Desember 1–2x/minggu, makin deket SNBT makin intensif.",
     },
