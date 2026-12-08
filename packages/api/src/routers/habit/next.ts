@@ -96,20 +96,20 @@ export async function findNextPractice(db: DrizzleDatabase, userId: string, hasF
   return { contentId: Number(row.contentId), title: row.title, shortName: row.shortName, review: Boolean(row.review) };
 }
 
-/** Apakah hari ini sudah membuka materi biasa, dan materi program. */
+/** Apakah hari ini sudah membuka materi biasa, dan kode kelas program yang terakhir dibuka hari ini. */
 export async function findStudiedToday(db: DrizzleDatabase, userId: string, start: Date) {
-  const studied = sql`select 1 from user_progress p
+  const studied = sql`from user_progress p
 		join content_item c on c.id = p.content_item_id
 		join subtest s on s.id = c.subtest_id
 		where p.user_id = ${userId} and (p.video_completed or p.note_completed)
 			and p.updated_at >= ${start.toISOString()}`;
   const row = firstRow(
     await db.execute(sql`
-			select exists (${studied} and not ${isProgram}) as "material",
-				exists (${studied} and ${isProgram}) as "program"
+			select exists (select 1 ${studied} and not ${isProgram}) as "material",
+				(select s.short_name ${studied} and ${isProgram} order by p.updated_at desc limit 1) as "program"
 		`),
-  ) as unknown as { material: boolean; program: boolean } | null;
-  return { material: Boolean(row?.material), program: Boolean(row?.program) };
+  ) as unknown as { material: boolean; program: string | null } | null;
+  return { material: Boolean(row?.material), programName: row?.program ?? null };
 }
 
 /**

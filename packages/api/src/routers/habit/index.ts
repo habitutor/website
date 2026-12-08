@@ -44,7 +44,8 @@ const today = authed.route({ path: "/habit/today", method: "GET", tags: ["Habit"
   return {
     brainGym: brainGym.length > 0,
     material: studied.material,
-    program: studied.program,
+    program: studied.programName !== null,
+    programName: studied.programName,
     practice: practice.length > 0,
     nextMaterial,
     nextPractice,

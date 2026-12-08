@@ -66,7 +66,7 @@ const Tryout = ({ wide }: { wide: boolean }) => {
       )}
     >
       <p className="relative text-sm font-semibold text-sr-sun-400">Try Out SNBT</p>
-      <p className="relative mt-1 text-base leading-tight font-extrabold md:text-xl">Uji kemampuanmu</p>
+      <p className="relative mt-1 text-sm leading-tight font-extrabold [overflow-wrap:normal] sm:text-base md:text-xl">Uji kemampuanmu</p>
       <span className="relative z-10 mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-sr-sun-500 px-3 py-1.5 text-sm font-bold text-sr-ink shadow-sr-sun transition-colors group-hover:bg-sr-sun-400">
         Mulai <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />
       </span>

@@ -21,7 +21,7 @@ import { Accent, SectionCard } from "./section-card";
 const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] as const;
 
 const STEP_STYLE: Record<HabitKey, { icon: Icon; node: string }> = {
-  brainGym: { icon: BrainIcon, node: "border-sr-amber bg-sr-sun-500 text-sr-ink" },
+  brainGym: { icon: BrainIcon, node: "border-[#c98a00] bg-sr-sun-500 text-sr-ink" },
   material: { icon: PlayIcon, node: "border-sr-blue-800 bg-sr-blue-500 text-white" },
   practice: { icon: NotePencilIcon, node: "border-sr-orange-700 bg-sr-orange-500 text-white" },
   program: { icon: BookOpenTextIcon, node: "border-sr-ink bg-sr-blue-700 text-white" },
@@ -95,7 +95,7 @@ export function HabitToday() {
             </Link>
           ) : (
             <p className="mt-auto rounded-2xl border-2 border-sr-live/30 bg-sr-live/10 px-4 py-3 text-center font-extrabold text-sr-ink">
-              Habit hari ini beres semua. Sampai ketemu besok!
+              Misi hari ini selesai semua. Sampai ketemu besok!
             </p>
           )}
         </div>
@@ -106,7 +106,7 @@ export function HabitToday() {
 
 function Step({ item, current, last }: { item: HabitItem; current: boolean; last: boolean }) {
   const style = STEP_STYLE[item.key];
-  const Glyph = item.done ? CheckIcon : style.icon;
+  const Glyph = style.icon;
 
   return (
     <li className="relative min-w-0">
@@ -134,11 +134,34 @@ function Step({ item, current, last }: { item: HabitItem; current: boolean; last
           <span
             className={cn(
               "relative flex size-14 items-center justify-center rounded-full border-b-[6px] transition-[transform,border-width] group-hover:-translate-y-0.5 group-active:translate-y-0.5 group-active:border-b-2",
-              item.done ? "border-[#0f7a52] bg-sr-live text-white" : style.node,
+              style.node,
             )}
           >
-            <Glyph weight={item.done ? "bold" : "fill"} className="size-7" />
+            {item.key === "brainGym" ? (
+              // Maskot Brain Gym supaya langkah ini tetap terasa sebagai fitur Brain Gym.
+              // Dipotong di dalam lingkaran, supaya tepi bawahnya tetap terlihat timbul seperti langkah lain.
+              <span className="flex size-full items-end justify-center overflow-hidden rounded-full">
+                <img
+                  src="/avatar/brain-gym-sm.webp"
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="size-16 max-w-none translate-y-2"
+                />
+              </span>
+            ) : (
+              <Glyph weight="fill" className="size-7" />
+            )}
           </span>
+          {/* Langkah yang selesai tetap memakai warnanya sendiri, ditandai centang di pojok. */}
+          {item.done && (
+            <span
+              aria-hidden
+              className="absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full border-2 border-white bg-sr-live text-white"
+            >
+              <CheckIcon weight="bold" className="size-3.5" />
+            </span>
+          )}
         </span>
         <span className="min-w-0 flex-1 sm:w-full sm:flex-none">
           <span className="block leading-snug font-extrabold text-sr-ink">{item.label}</span>
