@@ -146,7 +146,7 @@ const WrongAnswers = ({ items, locked }: { items: { key: string; answeredAt: Dat
       actionIcon={locked ? <LockSimpleIcon weight="fill" className="size-4" /> : arrow}
       actionClassName="bg-white/20 text-white ring-1 ring-white/25 group-hover:bg-white/30"
       mascot="/avatar/subtest/pu.webp"
-      mascotSize="-m-1 size-16 min-[360px]:size-20 sm:m-0 sm:h-30 md:h-34"
+      mascotSize="-m-1 size-16 min-[360px]:size-20 sm:m-0 sm:right-0 sm:h-30 sm:translate-x-[7%] md:h-34"
       tilt="motion-safe:group-hover:rotate-3"
     />
   );
