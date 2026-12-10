@@ -1,41 +1,61 @@
 import { describe, expect, test } from "bun:test";
-import { filterItems, parseMastered, previewText, sourceCounts, subtestsOf } from "./wrong-logic";
+import {
+  filterItems,
+  isMastered,
+  parseMastered,
+  previewText,
+  pruneMastered,
+  sourceCounts,
+  subtestsOf,
+} from "./wrong-logic";
 
-const item = (key: string, source: "tryout" | "kelas" | "brainGym" | "paket", subtest: string | null) => ({
-  key,
-  source,
-  subtest,
-});
+const item = (
+  key: string,
+  source: "tryout" | "kelas" | "brainGym" | "paket",
+  subtest: string | null,
+  answeredAt = "2026-12-01T00:00:00.000Z",
+) => ({ key, source, subtest, answeredAt });
 const items = [
   item("t:1", "tryout", "Penalaran Umum"),
   item("q:2", "brainGym", null),
-  item("q:3", "kelas", "Pengetahuan Kuantitatif"),
+  item("q:3", "kelas", "Pengetahuan Kuantitatif", "2026-12-05T00:00:00.000Z"),
   item("q:4", "kelas", "Penalaran Umum"),
 ];
+const at = (iso: string) => new Date(iso).getTime();
+// q:4 dikuasai untuk jawaban salahnya yang sekarang; q:3 dikuasai sebelum siswa salah lagi tanggal 5.
+const mastered = new Map([
+  ["q:4", at("2026-12-01T00:00:00.000Z")],
+  ["q:3", at("2026-12-02T00:00:00.000Z")],
+]);
+
+describe("isMastered", () => {
+  test("holds only for the wrong answer that was fixed, not a newer one", () => {
+    expect(isMastered(items[3], mastered)).toBe(true);
+    expect(isMastered(items[2], mastered)).toBe(false);
+    expect(isMastered(items[0], mastered)).toBe(false);
+  });
+});
 
 describe("filterItems", () => {
   test("splits mastered from the rest and applies source and subtest filters", () => {
-    const mastered = new Set(["q:4"]);
-    expect(filterItems(items, { source: "all", subtest: "all", mastered, tab: "todo" }).map((i) => i.key)).toEqual([
-      "t:1",
-      "q:2",
-      "q:3",
-    ]);
-    expect(filterItems(items, { source: "all", subtest: "all", mastered, tab: "done" }).map((i) => i.key)).toEqual([
-      "q:4",
-    ]);
-    expect(filterItems(items, { source: "kelas", subtest: "all", mastered, tab: "todo" }).map((i) => i.key)).toEqual([
-      "q:3",
-    ]);
-    expect(
-      filterItems(items, { source: "all", subtest: "Penalaran Umum", mastered, tab: "todo" }).map((i) => i.key),
-    ).toEqual(["t:1"]);
+    const keys = (options: Parameters<typeof filterItems>[1]) => filterItems(items, options).map((i) => i.key);
+    expect(keys({ source: "all", subtest: "all", mastered, tab: "todo" })).toEqual(["t:1", "q:2", "q:3"]);
+    expect(keys({ source: "all", subtest: "all", mastered, tab: "done" })).toEqual(["q:4"]);
+    expect(keys({ source: "kelas", subtest: "all", mastered, tab: "todo" })).toEqual(["q:3"]);
+    expect(keys({ source: "all", subtest: "Penalaran Umum", mastered, tab: "todo" })).toEqual(["t:1"]);
   });
 });
 
 describe("sourceCounts", () => {
   test("counts questions not yet mastered per source", () => {
-    expect(sourceCounts(items, new Set(["q:4"]))).toEqual({ all: 3, tryout: 1, kelas: 1, brainGym: 1, paket: 0 });
+    expect(sourceCounts(items, mastered)).toEqual({ all: 3, tryout: 1, kelas: 1, brainGym: 1, paket: 0 });
+  });
+});
+
+describe("pruneMastered", () => {
+  test("drops marks for questions that left the list or were answered wrong again", () => {
+    const stored = new Map([...mastered, ["q:99", at("2026-12-01T00:00:00.000Z")]]);
+    expect([...pruneMastered(stored, items)]).toEqual([["q:4", at("2026-12-01T00:00:00.000Z")]]);
   });
 });
 
@@ -46,10 +66,13 @@ describe("subtestsOf", () => {
 });
 
 describe("parseMastered", () => {
-  test("reads a stored list and ignores anything broken", () => {
-    expect([...parseMastered('["q:1","t:2"]')]).toEqual(["q:1", "t:2"]);
+  test("reads stored marks and ignores anything broken", () => {
+    expect([...parseMastered('{"q:1":5,"t:2":7,"x":"y"}')]).toEqual([
+      ["q:1", 5],
+      ["t:2", 7],
+    ]);
+    expect([...parseMastered('["q:1"]')]).toEqual([]);
     expect([...parseMastered("rusak")]).toEqual([]);
-    expect([...parseMastered('{"a":1}')]).toEqual([]);
     expect([...parseMastered(null)]).toEqual([]);
   });
 });

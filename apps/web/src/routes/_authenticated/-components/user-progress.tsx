@@ -6,6 +6,7 @@ import { CountUp } from "@/routes/-home/motion-bits";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
 import { useMastered } from "@/routes/_authenticated/buku-soal-salah/-components/use-mastered";
+import { isMastered } from "@/routes/_authenticated/buku-soal-salah/-components/wrong-logic";
 import { habitTodayOptions } from "./habit-today-query";
 import { Accent, SectionCard } from "./section-card";
 
@@ -33,7 +34,7 @@ export const UserProgress = () => {
       >
         {habit.isError && <Flashcard />}
         <Material />
-        {wrong.data && <WrongAnswers keys={wrong.data.keys} locked={wrong.data.locked} />}
+        {wrong.data && <WrongAnswers items={wrong.data.items} locked={wrong.data.locked} />}
         <Tryout wide={cards === 3} />
       </div>
     </SectionCard>
@@ -127,9 +128,9 @@ const Material = () => {
   );
 };
 
-const WrongAnswers = ({ keys, locked }: { keys: string[]; locked: boolean }) => {
+const WrongAnswers = ({ items, locked }: { items: { key: string; answeredAt: Date | string }[]; locked: boolean }) => {
   const { mastered } = useMastered();
-  const open = keys.filter((key) => !mastered.has(key)).length;
+  const open = items.filter((item) => !isMastered(item, mastered)).length;
 
   return (
     <ProgressCard

@@ -39,12 +39,15 @@ function toDoc(json: unknown, text: string) {
   return { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] };
 }
 
-/** Kunci soal yang jawaban terakhirnya salah. Untuk kartu dashboard dan halaman siswa gratis. */
+/** Kunci dan waktu jawaban salah terakhir tiap soal. Untuk kartu dashboard dan halaman siswa gratis. */
 const summary = authed
   .route({ path: "/wrong-answers/summary", method: "GET", tags: ["Wrong Answers"] })
   .handler(async ({ context }) => {
     const wrong = pickWrong(await answerRows(db, context.session.user.id));
-    return { locked: !hasFullAccess(context.session), keys: wrong.map((row) => row.key) };
+    return {
+      locked: !hasFullAccess(context.session),
+      items: wrong.map((row) => ({ key: row.key, answeredAt: row.answeredAt })),
+    };
   });
 
 /** Isi lengkap soal yang salah, termasuk kunci dan pembahasan. Khusus Premium. */

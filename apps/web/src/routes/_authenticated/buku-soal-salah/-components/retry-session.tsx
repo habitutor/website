@@ -18,7 +18,7 @@ export function RetrySession({
   onExit,
 }: {
   items: Item[];
-  onMastered: (key: string) => void;
+  onMastered: (item: Item) => void;
   onExit: () => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -52,7 +52,7 @@ export function RetrySession({
     setChecked(true);
     if (picked === item.correctId) {
       setRight(right + 1);
-      onMastered(item.key);
+      onMastered(item);
     }
   };
   const next = () => {

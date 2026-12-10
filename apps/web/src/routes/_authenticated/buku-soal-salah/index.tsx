@@ -2,7 +2,7 @@ import { ArrowRightIcon, CaretDownIcon, LockSimpleIcon } from "@phosphor-icons/r
 import { isAdminRole } from "@habitutor/shared/auth-domain";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth-client";
 import { createMeta } from "@/lib/seo-utils";
@@ -13,6 +13,7 @@ import { SourceTag } from "./-components/source-tag";
 import { useMastered } from "./-components/use-mastered";
 import {
   filterItems,
+  isMastered,
   previewText,
   SOURCES,
   sourceCounts,
@@ -73,7 +74,7 @@ function Header() {
 function LockedPanel() {
   const summary = useQuery(orpc.wrongAnswers.summary.queryOptions({ retry: false, meta: { silentError: true } }));
   const { mastered } = useMastered();
-  const total = summary.data?.keys.filter((key) => !mastered.has(key)).length;
+  const total = summary.data?.items.filter((item) => !isMastered(item, mastered)).length;
 
   return (
     <div className="rounded-sr-lg border border-sr-line bg-white p-6 text-center shadow-sr-1">
@@ -104,7 +105,7 @@ function LockedPanel() {
 function WrongList() {
   const search = Route.useSearch();
   const items = useQuery(orpc.wrongAnswers.list.queryOptions());
-  const { mastered, master, reopen } = useMastered();
+  const { mastered, master, reopen, prune } = useMastered();
   const [source, setSource] = useState<WrongSource | "all">(search.source ?? "all");
   const [subtest, setSubtest] = useState("all");
   const [tab, setTab] = useState<"todo" | "done">("todo");
@@ -116,6 +117,9 @@ function WrongList() {
   };
 
   const all = useMemo(() => items.data ?? [], [items.data]);
+  useEffect(() => {
+    if (items.data) prune(items.data);
+  }, [items.data, prune]);
   const rows = useMemo(
     () => filterItems(all, { source, subtest, mastered, tab }),
     [all, source, subtest, mastered, tab],
