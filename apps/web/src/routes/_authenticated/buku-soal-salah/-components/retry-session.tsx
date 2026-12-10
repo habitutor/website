@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, CheckIcon, NotebookIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { orpc } from "@/utils/orpc";
@@ -7,8 +7,9 @@ import { SourceTag } from "./source-tag";
 
 type Item = Awaited<ReturnType<(typeof orpc.wrongAnswers.list)["call"]>>[number];
 
-const primary =
-  "flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-b-4 px-4 py-2 font-extrabold text-white transition-[transform,border-width] outline-none focus-visible:ring-4 focus-visible:ring-sr-blue-200 active:translate-y-0.5 active:border-b-2 disabled:cursor-not-allowed disabled:opacity-50";
+// Tombol aksi sama dengan Brain Gym, supaya mengerjakan ulang terasa seperti latihan yang sudah dikenal siswa.
+const actionButton =
+  "mx-auto block w-full max-w-3xl cursor-pointer rounded-sr-md border-b-4 border-sr-amber bg-sr-sun-500 py-3.5 text-base font-extrabold tracking-wide text-sr-ink uppercase transition-[transform,border-width,opacity] outline-none focus-visible:ring-4 focus-visible:ring-sr-sun-200 active:translate-y-1 active:border-b-0 disabled:cursor-not-allowed disabled:opacity-40";
 
 /** Mengerjakan ulang soal satu per satu. Dicek di perangkat; riwayat jawaban asli tidak berubah. */
 export function RetrySession({
@@ -25,24 +26,27 @@ export function RetrySession({
   const [checked, setChecked] = useState(false);
   const [right, setRight] = useState(0);
   const item = items[index];
+  const answered = index + (checked ? 1 : 0);
 
   if (!item)
     return (
-      <div className="space-y-4">
-        <BackButton onClick={onExit} />
-        <div className="rounded-sr-lg border border-sr-line bg-white p-6 text-center shadow-sr-1">
-          <p className="text-lg font-extrabold text-sr-ink">Selesai!</p>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+        <TopBar onExit={onExit} current={items.length} total={items.length} progress={1} />
+        <div className="rounded-sr-xl border border-sr-line bg-white p-6 text-center shadow-sr-1 sm:p-8">
+          <img src="/avatar/subtest/pu.webp" alt="" className="mx-auto h-28 w-auto" />
+          <p className="mt-3 text-xl font-extrabold text-sr-ink">Selesai!</p>
           <p className="mt-1 text-sr-muted">
             {right} dari {items.length} soal sekarang kamu jawab benar.
           </p>
         </div>
-        <button type="button" onClick={onExit} className={cn(primary, "border-sr-blue-800 bg-sr-blue-500")}>
+        <button type="button" onClick={onExit} className={actionButton}>
           Kembali ke daftar
         </button>
       </div>
     );
 
   const correct = checked && picked === item.correctId;
+  const correctLabel = item.options.find((option) => option.id === item.correctId)?.label;
   const check = () => {
     if (!picked) return;
     setChecked(true);
@@ -55,119 +59,158 @@ export function RetrySession({
     setIndex(index + 1);
     setPicked(null);
     setChecked(false);
+    window.scrollTo({ top: 0 });
   };
 
   return (
-    <div className="space-y-4">
-      <BackButton onClick={onExit} />
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-sr-muted">
-          <SourceTag source={item.source} />
-          <span>{item.subtest ?? item.sourceName}</span>
-          <span className="ml-auto tabular-nums">
-            {index + 1} dari {items.length}
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-28 md:pb-8">
+      <TopBar onExit={onExit} current={index + 1} total={items.length} progress={answered / items.length} />
+
+      <div className="rounded-sr-xl border border-sr-line bg-white p-4 shadow-sr-1 sm:p-6 md:p-8">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="inline-flex rounded-full bg-sr-blue-50 px-3 py-1 text-xs font-bold text-sr-blue-700">
+            No. {index + 1}
           </span>
+          <SourceTag source={item.source} />
+          <span className="min-w-0 truncate text-xs font-bold text-sr-muted">{item.subtest ?? item.sourceName}</span>
         </div>
-        <div className="h-3 overflow-hidden rounded-full bg-sr-line">
-          <div
-            className="h-full rounded-full bg-sr-live transition-[width] duration-500 motion-reduce:transition-none"
-            style={{ width: `${((index + (checked ? 1 : 0)) / items.length) * 100}%` }}
-          />
+
+        <div className="mb-6 text-base font-medium text-sr-ink sm:text-lg">
+          <RichContent key={item.key} value={item.question} image={item.image} alt="Gambar soal" />
         </div>
-      </div>
 
-      <div className="rounded-sr-lg border border-sr-line bg-white p-4 text-sr-ink shadow-sr-1 md:p-6">
-        <RichContent key={item.key} value={item.question} image={item.image} alt="Gambar soal" />
-      </div>
-
-      <div className="space-y-2.5" role="radiogroup" aria-label="Pilihan jawaban">
-        {item.options.map((option) => {
-          const isRight = checked && option.id === item.correctId;
-          const isWrong = checked && option.id === picked && !isRight;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              role="radio"
-              aria-checked={picked === option.id}
-              disabled={checked}
-              onClick={() => setPicked(option.id)}
-              className={cn(
-                "flex w-full cursor-pointer items-start gap-3 rounded-2xl border-2 border-b-4 bg-white p-3 text-left text-sr-ink transition-colors outline-none focus-visible:ring-4 focus-visible:ring-sr-blue-200 disabled:cursor-default",
-                !checked && picked === option.id ? "border-sr-blue-500 bg-sr-blue-50" : "border-sr-line",
-                isRight && "border-sr-live bg-emerald-50",
-                isWrong && "border-rose-400 bg-rose-50",
-              )}
-            >
-              <span
+        <div className="flex flex-col gap-2.5" role="radiogroup" aria-label="Pilihan jawaban">
+          {item.options.map((option) => {
+            const isSelected = picked === option.id;
+            const isRight = checked && option.id === item.correctId;
+            const isWrong = checked && isSelected && !isRight;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                disabled={checked}
+                onClick={() => setPicked(option.id)}
                 className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-extrabold",
+                  "flex items-start gap-3 rounded-sr-md border-2 p-3 text-left transition-colors duration-200 outline-none focus-visible:ring-4 focus-visible:ring-sr-blue-200 sm:p-4",
                   isRight
-                    ? "bg-sr-live text-white"
+                    ? "border-sr-live bg-[#edfcf4]"
                     : isWrong
-                      ? "bg-rose-500 text-white"
-                      : "bg-sr-blue-50 text-sr-blue-700",
+                      ? "border-rose-400 bg-rose-50"
+                      : isSelected
+                        ? "border-sr-blue-500 bg-sr-blue-50 shadow-sr-1"
+                        : "border-sr-line bg-white",
+                  checked ? "cursor-default" : "cursor-pointer hover:border-sr-blue-200 hover:bg-sr-ivory",
+                  checked && !isRight && !isWrong && "opacity-60",
                 )}
               >
-                {isRight ? <CheckIcon weight="bold" /> : isWrong ? <XIcon weight="bold" /> : option.label}
-              </span>
-              <span className="min-w-0 flex-1 pt-0.5">
-                <RichContent value={option.content} image={option.image} alt={`Gambar pilihan ${option.label}`} />
-              </span>
-            </button>
-          );
-        })}
+                <span
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold transition-colors",
+                    isRight
+                      ? "bg-sr-live text-white"
+                      : isWrong
+                        ? "bg-rose-500 text-white"
+                        : isSelected
+                          ? "bg-sr-blue-500 text-white"
+                          : "bg-sr-blue-50 text-sr-blue-700",
+                  )}
+                >
+                  {isRight ? (
+                    <CheckIcon weight="bold" className="size-4" />
+                  ) : isWrong ? (
+                    <XIcon weight="bold" className="size-4" />
+                  ) : (
+                    option.label
+                  )}
+                </span>
+                <span className="min-w-0 flex-1 pt-1 leading-relaxed text-sr-ink-2">
+                  <RichContent value={option.content} image={option.image} alt={`Gambar pilihan ${option.label}`} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {checked && (
+          <>
+            <p
+              aria-live="polite"
+              className={cn(
+                "mt-4 flex items-center gap-2 rounded-sr-md px-4 py-3 text-sm font-bold",
+                correct ? "bg-[#edfcf4] text-sr-live" : "bg-rose-50 text-rose-600",
+              )}
+            >
+              {correct ? (
+                <CheckIcon weight="bold" className="size-5 shrink-0" />
+              ) : (
+                <XIcon weight="bold" className="size-5 shrink-0" />
+              )}
+              {correct
+                ? 'Mantap, jawabanmu benar! Soal ini pindah ke "Sudah dikuasai".'
+                : `Jawabanmu belum tepat. Jawaban yang benar: ${correctLabel}.`}
+            </p>
+            <div className="mt-4 border-t border-sr-line pt-3 text-sm text-sr-ink-2">
+              <p className="mb-1 font-bold text-sr-ink">Pembahasan</p>
+              <RichContent value={item.discussion} image={item.discussionImage} alt="Gambar pembahasan" />
+            </div>
+          </>
+        )}
       </div>
 
-      {checked ? (
-        <>
-          <p
-            aria-live="polite"
-            className={cn(
-              "rounded-2xl p-4 font-extrabold",
-              correct ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700",
-            )}
-          >
-            {correct
-              ? 'Benar! Soal ini pindah ke "Sudah dikuasai".'
-              : `Belum tepat. Jawaban yang benar: ${item.options.find((o) => o.id === item.correctId)?.label}. Soal tetap di daftar.`}
-          </p>
-          <div className="rounded-sr-md border border-sr-sun-200 bg-linear-to-br from-sr-cream to-sr-sun-100 p-4 text-sr-ink md:p-5">
-            <p className="mb-2 flex items-center gap-2 font-extrabold text-sr-amber-700">
-              <NotebookIcon weight="fill" className="size-5" /> Pembahasan
-            </p>
-            <RichContent value={item.discussion} image={item.discussionImage} alt="Gambar pembahasan" />
-          </div>
-          <button
-            type="button"
-            onClick={next}
-            className={cn(primary, correct ? "border-[#0f7a52] bg-sr-live" : "border-sr-blue-800 bg-sr-blue-500")}
-          >
+      {/* Di HP tombol menempel di bawah layar supaya mudah dijangkau jempol, sama seperti Brain Gym. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sr-line bg-white/95 p-3 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
+        {checked ? (
+          <button type="button" onClick={next} className={actionButton}>
             {index + 1 < items.length ? "Soal berikutnya" : "Selesai"}
           </button>
-        </>
-      ) : (
-        <button
-          type="button"
-          onClick={check}
-          disabled={!picked}
-          className={cn(primary, "border-sr-blue-800 bg-sr-blue-500")}
-        >
-          Cek jawaban
-        </button>
-      )}
+        ) : (
+          <button type="button" onClick={check} disabled={!picked} className={actionButton}>
+            Cek jawaban
+          </button>
+        )}
+      </div>
     </div>
   );
 }
 
-function BackButton({ onClick }: { onClick: () => void }) {
+function TopBar({
+  onExit,
+  current,
+  total,
+  progress,
+}: {
+  onExit: () => void;
+  current: number;
+  total: number;
+  progress: number;
+}) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="inline-flex cursor-pointer items-center gap-1.5 font-extrabold text-sr-blue-700"
-    >
-      <ArrowLeftIcon weight="bold" /> Kembali ke daftar
-    </button>
+    <div className="sticky top-20 z-30 rounded-sr-xl border border-sr-line bg-white/95 p-3 shadow-sr-1 backdrop-blur sm:p-4">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <button
+          type="button"
+          onClick={onExit}
+          aria-label="Kembali ke daftar"
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-sr-sm bg-sr-blue-50 text-sr-blue-700 transition-colors outline-none hover:bg-sr-blue-100 focus-visible:ring-4 focus-visible:ring-sr-blue-200"
+        >
+          <ArrowLeftIcon weight="bold" className="size-5" />
+        </button>
+        <div className="min-w-0">
+          <p className="truncate text-xs font-bold text-sr-blue-600 sm:text-sm">Buku Soal Salahku</p>
+          <p className="text-base font-extrabold text-sr-ink sm:text-lg">
+            Soal {current}
+            <span className="font-semibold text-sr-muted"> dari {total}</span>
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-sr-line">
+        <div
+          className="h-full rounded-full bg-(image:--sr-grad-blue) transition-[width] duration-500 motion-reduce:transition-none"
+          style={{ width: `${progress * 100}%` }}
+        />
+      </div>
+    </div>
   );
 }
