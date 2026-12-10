@@ -1,4 +1,5 @@
 import { ArrowRightIcon, LockSimpleIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { CountUp } from "@/routes/-home/motion-bits";
@@ -25,7 +26,7 @@ export const UserProgress = () => {
     >
       <div
         className={cn(
-          "grid grid-cols-2 gap-3 md:gap-4",
+          "grid gap-3 sm:grid-cols-2 md:gap-4",
           cards === 3 && "lg:grid-cols-3",
           cards === 4 && "lg:grid-cols-4",
         )}
@@ -39,31 +40,90 @@ export const UserProgress = () => {
   );
 };
 
+/**
+ * Satu kerangka untuk semua kartu progres, supaya ukuran dan posisi maskot seragam.
+ * Di HP kartunya berbentuk baris (maskot kiri, tombol bulat kanan) agar teks tidak terpotong;
+ * mulai layar sm kartunya kembali jadi ubin dengan maskot di pojok kanan bawah.
+ */
+const ProgressCard = ({
+  to,
+  className,
+  label,
+  labelClassName = "text-white/95",
+  value,
+  action,
+  actionIcon,
+  actionClassName = "bg-white/15 text-white ring-1 ring-white/20 group-hover:bg-white/25",
+  mascot,
+  mascotSize = "size-14 min-[360px]:size-18 sm:h-24 md:h-28",
+  tilt,
+}: {
+  to: "/classes" | "/buku-soal-salah" | "/tryout" | "/dashboard/flashcard" | "/dashboard/flashcard/result";
+  className: string;
+  label: string;
+  labelClassName?: string;
+  value: ReactNode;
+  action: string;
+  actionIcon: ReactNode;
+  actionClassName?: string;
+  mascot: string;
+  /** Gambar dengan ruang kosong (mis. gelembung pikiran) perlu sedikit lebih besar agar tupainya setara. */
+  mascotSize?: string;
+  tilt: string;
+}) => (
+  <Link
+    to={to}
+    className={cn(
+      "group relative flex sr-lift items-center gap-3 overflow-hidden rounded-sr-lg py-2 pr-4 pl-2 sm:min-h-48 sm:flex-col sm:items-start sm:gap-0 sm:p-4 md:p-5",
+      className,
+    )}
+  >
+    <img
+      src={mascot}
+      alt=""
+      className={cn(
+        "pointer-events-none shrink-0 object-contain object-bottom transition-transform duration-500 ease-sr-spring motion-safe:group-hover:scale-110 sm:absolute sm:right-2 sm:bottom-0 sm:w-auto sm:origin-bottom",
+        mascotSize,
+        tilt,
+      )}
+    />
+    <div className="relative min-w-0 flex-1 sm:flex-none">
+      <p className={cn("text-sm font-semibold [overflow-wrap:normal]", labelClassName)}>{label}</p>
+      <div className="mt-0.5 sm:mt-1">{value}</div>
+    </div>
+    <span
+      className={cn(
+        "relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors sm:mt-auto sm:size-auto sm:gap-1 sm:px-3 sm:py-1.5",
+        actionClassName,
+      )}
+    >
+      <span className="hidden sm:inline">{action}</span>
+      {actionIcon}
+    </span>
+  </Link>
+);
+
+const arrow = <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />;
+const bigNumber = "text-3xl leading-none font-extrabold tabular-nums sm:text-4xl md:text-5xl";
+
 const Material = () => {
   const { data, isPending } = useQuery(orpc.subtest.content.stats.queryOptions());
 
   return (
-    <Link
+    <ProgressCard
       to="/classes"
-      className="group relative flex min-h-48 sr-lift flex-col overflow-hidden rounded-sr-lg sr-card-blue p-4 md:p-5"
-    >
-      <p className="relative text-sm font-semibold text-white/95">Materi dipelajari</p>
-      <p
-        className={`relative mt-1 text-4xl font-extrabold text-sr-sun-400 md:text-5xl ${isPending ? "animate-pulse" : ""}`}
-      >
-        {isPending ? "–" : <CountUp to={data?.materialsCompleted ?? 0} />}
-      </p>
-      <span className="relative z-10 mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-sm font-bold text-white ring-1 ring-white/20 transition-colors group-hover:bg-white/25">
-        <span className="sm:hidden">Belajar</span>
-        <span className="hidden sm:inline">Lanjut belajar</span>
-        <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />
-      </span>
-      <img
-        src="/avatar/subtest/header.webp"
-        alt=""
-        className="pointer-events-none absolute right-1 bottom-0 h-20 w-auto origin-bottom object-contain transition-transform duration-500 ease-sr-spring motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-3 md:right-3 md:h-28"
-      />
-    </Link>
+      className="sr-card-blue"
+      label="Materi dipelajari"
+      value={
+        <p className={cn(bigNumber, "text-sr-sun-400", isPending && "animate-pulse")}>
+          {isPending ? "–" : <CountUp to={data?.materialsCompleted ?? 0} />}
+        </p>
+      }
+      action="Lanjut belajar"
+      actionIcon={arrow}
+      mascot="/avatar/subtest/header.webp"
+      tilt="motion-safe:group-hover:-rotate-3"
+    />
   );
 };
 
@@ -72,59 +132,46 @@ const WrongAnswers = ({ keys, locked }: { keys: string[]; locked: boolean }) => 
   const open = keys.filter((key) => !mastered.has(key)).length;
 
   return (
-    <Link
+    <ProgressCard
       to="/buku-soal-salah"
-      className="group relative flex min-h-48 sr-lift flex-col overflow-hidden rounded-sr-lg bg-linear-to-br from-sr-orange-500 to-sr-orange-700 p-4 text-white shadow-sr-2 md:p-5"
-    >
-      <p className="relative text-sm font-semibold text-white/95">Buku Soal Salahku</p>
-      <p className="relative mt-1 text-4xl font-extrabold md:text-5xl">
-        <CountUp to={open} />
-      </p>
-      <p className="relative text-xs font-semibold text-white/90">soal belum dikuasai</p>
-      <span className="relative z-10 mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-white/20 px-3 py-1.5 text-sm font-bold ring-1 ring-white/25 transition-colors group-hover:bg-white/30">
-        {locked ? (
-          <>
-            <LockSimpleIcon weight="fill" className="size-4" /> Premium
-          </>
-        ) : (
-          <>
-            Ulangi <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </>
-        )}
-      </span>
-      <img
-        src="/avatar/confused-avatar.webp"
-        alt=""
-        className="pointer-events-none absolute right-0 bottom-0 h-16 w-auto origin-bottom object-contain transition-transform duration-500 ease-sr-spring motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-3 sm:h-20 md:right-2 md:h-28"
-      />
-    </Link>
+      className="bg-linear-to-br from-sr-orange-500 to-sr-orange-700 text-white shadow-sr-2"
+      label="Buku Soal Salahku"
+      value={
+        <p className={bigNumber}>
+          <CountUp to={open} /> <span className="text-base font-bold sm:text-lg">soal</span>
+        </p>
+      }
+      action={locked ? "Premium" : "Ulangi"}
+      actionIcon={locked ? <LockSimpleIcon weight="fill" className="size-4" /> : arrow}
+      actionClassName="bg-white/20 text-white ring-1 ring-white/25 group-hover:bg-white/30"
+      mascot="/avatar/subtest/pu.webp"
+      mascotSize="-m-1 size-16 min-[360px]:size-20 sm:m-0 sm:h-30 md:h-34"
+      tilt="motion-safe:group-hover:rotate-3"
+    />
   );
 };
 
-const Tryout = ({ wide }: { wide: boolean }) => {
-  return (
-    <Link
-      to="/tryout"
-      className={cn(
-        "group relative flex sr-lift flex-col overflow-hidden rounded-sr-lg bg-linear-to-br from-sr-ink to-sr-blue-800 p-4 text-white shadow-sr-3 md:p-5",
-        wide ? "col-span-2 min-h-40 lg:col-span-1 lg:min-h-48" : "min-h-48",
-      )}
-    >
-      <p className="relative text-sm font-semibold text-sr-sun-400">Try Out SNBT</p>
-      <p className="relative mt-1 text-sm leading-tight font-extrabold [overflow-wrap:normal] sm:text-base md:text-xl">
+const Tryout = ({ wide }: { wide: boolean }) => (
+  <ProgressCard
+    to="/tryout"
+    className={cn(
+      "bg-linear-to-br from-sr-ink to-sr-blue-800 text-white shadow-sr-3",
+      wide && "sm:col-span-2 sm:min-h-40 lg:col-span-1 lg:min-h-48",
+    )}
+    label="Try Out SNBT"
+    labelClassName="text-sr-sun-400"
+    value={
+      <p className="text-base leading-tight font-extrabold [overflow-wrap:normal] min-[360px]:text-lg md:text-xl">
         Uji kemampuanmu
       </p>
-      <span className="relative z-10 mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-sr-sun-500 px-3 py-1.5 text-sm font-bold text-sr-ink shadow-sr-sun transition-colors group-hover:bg-sr-sun-400">
-        Mulai <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />
-      </span>
-      <img
-        src="/avatar/subtest/tka.webp"
-        alt=""
-        className="pointer-events-none absolute right-1 bottom-0 h-20 w-auto origin-bottom object-contain transition-transform duration-500 ease-sr-spring motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-2 md:right-3 md:h-28"
-      />
-    </Link>
-  );
-};
+    }
+    action="Mulai"
+    actionIcon={arrow}
+    actionClassName="bg-sr-sun-500 text-sr-ink shadow-sr-sun group-hover:bg-sr-sun-400"
+    mascot="/avatar/subtest/tka.webp"
+    tilt="motion-safe:group-hover:rotate-2"
+  />
+);
 
 const Flashcard = () => {
   const { session } = useRouteContext({ from: "/_authenticated" });
@@ -134,27 +181,23 @@ const Flashcard = () => {
   today.setHours(0, 0, 0, 0);
 
   const hasDoneToday = session.user.lastCompletedFlashcardAt?.getTime() >= today.getTime();
-  const totalScore = totalScoreData?.totalScore ?? 0;
 
   return (
-    <Link
+    <ProgressCard
       to={hasDoneToday ? "/dashboard/flashcard/result" : "/dashboard/flashcard"}
-      className="group relative flex min-h-48 sr-lift flex-col overflow-hidden rounded-sr-lg sr-card-sun p-4 md:p-5"
-    >
-      <p className="relative text-sm font-semibold text-sr-ink-2">Brain Gym</p>
-      <p className="relative mt-1 text-4xl font-extrabold md:text-5xl">
-        <CountUp to={totalScore} />
-      </p>
-      <p className="relative text-xs font-semibold text-sr-ink-2">total skor</p>
-      <span className="relative z-10 mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-sr-ink px-3 py-1.5 text-sm font-bold text-white">
-        {hasDoneToday ? "Hasil" : "Latihan"}
-        <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />
-      </span>
-      <img
-        src="/avatar/brain-gym.webp"
-        alt=""
-        className="pointer-events-none absolute right-0 bottom-0 h-16 w-auto origin-bottom object-contain transition-transform duration-500 ease-sr-spring motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-3 sm:h-20 md:h-28"
-      />
-    </Link>
+      className="sr-card-sun"
+      label="Brain Gym"
+      labelClassName="text-sr-ink-2"
+      value={
+        <p className={bigNumber}>
+          <CountUp to={totalScoreData?.totalScore ?? 0} /> <span className="text-base font-bold sm:text-lg">skor</span>
+        </p>
+      }
+      action={hasDoneToday ? "Hasil" : "Latihan"}
+      actionIcon={arrow}
+      actionClassName="bg-sr-ink text-white"
+      mascot="/avatar/brain-gym.webp"
+      tilt="motion-safe:group-hover:-rotate-3"
+    />
   );
 };

@@ -71,7 +71,7 @@ export function RetrySession({
         <div className="h-3 overflow-hidden rounded-full bg-sr-line">
           <div
             className="h-full rounded-full bg-sr-live transition-[width] duration-500 motion-reduce:transition-none"
-            style={{ width: `${(index / items.length) * 100}%` }}
+            style={{ width: `${((index + (checked ? 1 : 0)) / items.length) * 100}%` }}
           />
         </div>
       </div>
