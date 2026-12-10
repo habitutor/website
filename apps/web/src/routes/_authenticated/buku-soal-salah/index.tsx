@@ -63,9 +63,9 @@ function Header() {
         Soal yang pernah kamu jawab salah terkumpul di sini. Kerjakan ulang sampai benar, lengkap dengan pembahasannya.
       </p>
       <img
-        src="/avatar/tryout-avatar.webp"
+        src="/avatar/subtest/pu.webp"
         alt=""
-        className="pointer-events-none absolute right-1/2 bottom-0 w-36 translate-x-1/2 select-none sm:right-8 sm:w-48 sm:translate-x-0"
+        className="pointer-events-none absolute right-1/2 bottom-0 h-32 w-auto translate-x-1/2 select-none sm:right-8 sm:h-40 sm:translate-x-0"
       />
     </div>
   );
@@ -168,8 +168,8 @@ function WrongList() {
     <div className="space-y-6">
       <Header />
       <div className="space-y-4">
-        <div className="space-y-3 rounded-sr-lg border border-sr-line bg-white p-3 shadow-sr-1 sm:flex sm:items-center sm:gap-3 sm:space-y-0">
-          <div className="grid grid-cols-2 rounded-2xl bg-sr-blue-50 p-1 sm:min-w-80" role="tablist">
+        <div className="space-y-3 rounded-sr-lg border border-sr-line bg-white p-3 shadow-sr-1 lg:flex lg:items-center lg:gap-3 lg:space-y-0">
+          <div className="grid grid-cols-2 rounded-2xl bg-sr-blue-50 p-1 lg:min-w-80" role="tablist">
             {tabs.map((t) => (
               <button
                 key={t.value}
@@ -189,7 +189,7 @@ function WrongList() {
               </button>
             ))}
           </div>
-          <div className="grid gap-2 min-[360px]:grid-cols-2 sm:ml-auto sm:flex">
+          <div className="grid gap-2 min-[360px]:grid-cols-2 lg:ml-auto lg:flex">
             <FilterSelect
               label="Sumber soal"
               value={source}
@@ -308,7 +308,7 @@ function FilterSelect({
   options: { value: string; label: string }[];
 }) {
   return (
-    <div className="relative min-w-0 sm:w-48">
+    <div className="relative min-w-0 lg:w-48">
       <select
         aria-label={label}
         value={value}
