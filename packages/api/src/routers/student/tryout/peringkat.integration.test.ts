@@ -96,28 +96,28 @@ describe("peringkat di halaman hasil - integration", () => {
   afterAll(bersihkan);
 
   test("percobaan kosong tidak menjadi peserta dan tidak punya peringkat", async () => {
-    expect((await tryoutRepo.getResult({ sesiId: B_SATU })).posisi?.jumlahPeserta).toBe(2);
-    expect((await tryoutRepo.getResult({ sesiId: D_KOSONG })).posisi).toBeNull();
-    expect((await tryoutRepo.getResult({ sesiId: A_KOSONG })).posisi).toBeNull();
+    expect((await tryoutRepo.getResult({ userId: B, sesiId: B_SATU })).posisi?.jumlahPeserta).toBe(2);
+    expect((await tryoutRepo.getResult({ userId: D, sesiId: D_KOSONG })).posisi).toBeNull();
+    expect((await tryoutRepo.getResult({ userId: A, sesiId: A_KOSONG })).posisi).toBeNull();
   });
 
   test("peringkat versi admin memakai aturan yang sama dengan siswa", async () => {
     for (const sesiId of [A_PERTAMA, A_ULANG, B_SATU]) {
-      const siswa = await tryoutRepo.getResult({ sesiId });
+      const siswa = await tryoutRepo.getResult({ userId: sesiId === B_SATU ? B : A, sesiId });
       expect((await adminTryoutRepo.getResult({ sesiId })).peringkat).toBe(siswa.peringkat);
     }
     expect((await adminTryoutRepo.getResult({ sesiId: D_KOSONG })).peringkat).toBe(0);
   });
 
   test("try out yang masih berjalan tidak ikut dihitung", async () => {
-    const hasil = await tryoutRepo.getResult({ sesiId: B_SATU });
+    const hasil = await tryoutRepo.getResult({ userId: B, sesiId: B_SATU });
 
     expect(hasil.posisi).toMatchObject({ posisi: 1, jumlahPeserta: 2 });
     expect(hasil.peringkat).toBe(1);
   });
 
   test("percobaan ulang memakai peringkat percobaan pertama", async () => {
-    const hasil = await tryoutRepo.getResult({ sesiId: A_ULANG });
+    const hasil = await tryoutRepo.getResult({ userId: A, sesiId: A_ULANG });
 
     expect(hasil.totalSkor).toBe(770);
     expect(hasil.posisi).toEqual({
@@ -130,7 +130,7 @@ describe("peringkat di halaman hasil - integration", () => {
   });
 
   test("sesi yang belum berakhir tidak punya posisi tapi tetap punya angka peringkat lama", async () => {
-    const hasil = await tryoutRepo.getResult({ sesiId: C_BERJALAN });
+    const hasil = await tryoutRepo.getResult({ userId: C, sesiId: C_BERJALAN });
 
     expect(hasil.posisi).toBeNull();
     expect(typeof hasil.peringkat).toBe("number");

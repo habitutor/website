@@ -147,14 +147,14 @@ describe("progressRepo - integration", () => {
     const riwayat = await tryoutRepo.getHistory({ userId: SISWA });
 
     for (const item of hasil.riwayat) {
-      expect(item.totalSkor).toBe((await tryoutRepo.getResult({ sesiId: item.sesiId })).totalSkor);
+      expect(item.totalSkor).toBe((await tryoutRepo.getResult({ userId: SISWA, sesiId: item.sesiId })).totalSkor);
       expect(item.totalSkor).toBe(riwayat.find((row) => row.id === item.sesiId)?.totalSkor ?? -1);
     }
   });
 
   test("skor per subtes sama dengan halaman hasil", async () => {
     const hasil = await perkembangan(SISWA);
-    const halamanHasil = await tryoutRepo.getResult({ sesiId: SESI_A });
+    const halamanHasil = await tryoutRepo.getResult({ userId: SISWA, sesiId: SESI_A });
     const skor = Object.fromEntries(halamanHasil.skorPerSubtes.map((item) => [item.namaSubtes, item.skor]));
 
     expect(hasil.riwayat[0]?.subtes.map((item) => [item.namaSubtes, item.skor])).toEqual([
