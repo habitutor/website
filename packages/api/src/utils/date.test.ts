@@ -1,69 +1,34 @@
 import { describe, expect, test } from "bun:test";
 import { getStartOfDay } from "@habitutor/shared/date";
 
+// Server berjalan dengan jam UTC, sedangkan siswa hidup di WIB (UTC+7).
+// Awal hari harus jam 00.00 WIB = 17.00 UTC hari sebelumnya, apa pun zona waktu servernya.
+const startOf = (iso: string) => getStartOfDay(new Date(iso)).toISOString();
+
 describe("getStartOfDay", () => {
-  test("sets hours, minutes, seconds, and milliseconds to 0", () => {
-    const date = new Date("2026-02-17T15:30:45.123");
-    const result = getStartOfDay(date);
-
-    expect(result.getHours()).toBe(0);
-    expect(result.getMinutes()).toBe(0);
-    expect(result.getSeconds()).toBe(0);
-    expect(result.getMilliseconds()).toBe(0);
+  test("returns 00.00 WIB for a time in the WIB afternoon", () => {
+    expect(startOf("2026-12-10T07:00:00.000Z")).toBe("2026-12-09T17:00:00.000Z");
   });
 
-  test("preserves the date (year, month, day)", () => {
-    const date = new Date("2026-02-17T15:30:45.123");
-    const result = getStartOfDay(date);
-
-    expect(result.getFullYear()).toBe(2026);
-    expect(result.getMonth()).toBe(1);
-    expect(result.getDate()).toBe(17);
+  test("a student at 01.30 WIB is already on the new day", () => {
+    // 01.30 WIB tanggal 4 = 18.30 UTC tanggal 3. Dulu dihitung masih tanggal 3.
+    expect(startOf("2026-12-03T18:30:00.000Z")).toBe("2026-12-03T17:00:00.000Z");
   });
 
-  test("returns a new date object (does not mutate input)", () => {
-    const original = new Date("2026-02-17T15:30:45.123");
-    const originalTime = original.getTime();
+  test("23.59 WIB still belongs to that day, 00.00 WIB starts the next", () => {
+    expect(startOf("2026-12-03T16:59:59.999Z")).toBe("2026-12-02T17:00:00.000Z");
+    expect(startOf("2026-12-03T17:00:00.000Z")).toBe("2026-12-03T17:00:00.000Z");
+  });
 
+  test("crosses the year boundary in WIB", () => {
+    expect(startOf("2026-12-31T17:30:00.000Z")).toBe("2026-12-31T17:00:00.000Z");
+  });
+
+  test("does not modify the original date and defaults to now", () => {
+    const original = new Date("2026-12-10T07:00:00.000Z");
     getStartOfDay(original);
-
-    expect(original.getTime()).toBe(originalTime);
-    expect(original.getHours()).toBe(15);
-  });
-
-  test("uses current date when no argument provided", () => {
-    const before = new Date();
-    const result = getStartOfDay();
-    const after = new Date();
-
-    expect(result.getFullYear()).toBeGreaterThanOrEqual(before.getFullYear());
-    expect(result.getFullYear()).toBeLessThanOrEqual(after.getFullYear());
-    expect(result.getHours()).toBe(0);
-    expect(result.getMinutes()).toBe(0);
-  });
-
-  test("handles midnight (already at start of day)", () => {
-    const midnight = new Date("2026-02-17T00:00:00.000");
-    const result = getStartOfDay(midnight);
-
-    expect(result.getTime()).toBe(midnight.getTime());
-  });
-
-  test("handles end of day", () => {
-    const endOfDay = new Date("2026-02-17T23:59:59.999");
-    const result = getStartOfDay(endOfDay);
-
-    expect(result.getFullYear()).toBe(2026);
-    expect(result.getMonth()).toBe(1);
-    expect(result.getDate()).toBe(17);
-    expect(result.getHours()).toBe(0);
-  });
-
-  test("works with date string parsing edge cases", () => {
-    const result = getStartOfDay(new Date("2026-12-31"));
-
-    expect(result.getFullYear()).toBe(2026);
-    expect(result.getMonth()).toBe(11);
-    expect(result.getDate()).toBe(31);
+    expect(original.toISOString()).toBe("2026-12-10T07:00:00.000Z");
+    expect(getStartOfDay().getTime()).toBeLessThanOrEqual(Date.now());
+    expect(Date.now() - getStartOfDay().getTime()).toBeLessThan(24 * 60 * 60 * 1000);
   });
 });
