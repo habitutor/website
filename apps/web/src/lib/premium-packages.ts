@@ -143,14 +143,14 @@ export const PREMIUM_PRICING_COPY = {
   features: [
     "200+ video belajar (fundamental, materi prioritas, kelas habit dan anti-burnout)",
     "Belajar dari fundamental dan materi tiap subtest",
-    "Ribuan bank soal per subtes SNBT dari yang mudah sampai HOTS",
+    "Ribuan bank soal SNBT",
     "20x try out soal asli SNBT tahun-tahun lalu + analisis detail",
     "150+ sesi live: bahas materi, soal asli, masterclass, mentoring bulanan dan mingguan, TKA",
     "TKA INTENSIF: Modul, latihan soal, dan 40+ live class TKA wajib dan pilihan",
     "Komunitas Discord + grup WA angkatan 2027, ada kuis harian, reminder, bahas soal, dan belajar bareng",
     "Streak harian, progress tracker, template belajar",
     "Mabok vocab & reading habits: meningkatkan skill literasi, vocabulary, dan ketahanan untuk SNBT",
-    "Aplikasi di App Store & Play Store + AI tutor + fitur lainnya: otomatis dapet, tanpa bayar lagi",
+    "Segera hadir: aplikasi iOS & Android dan AI tutor, otomatis dapet tanpa bayar lagi",
     "Fitur dan aplikasi akan terus berkembang selama masa aktif paketmu",
   ],
 } as const;
@@ -159,7 +159,8 @@ export const PREMIUM_FAQ = [
   {
     id: 1,
     question: "Live class-nya mulai kapan?",
-    answer: "Pertengahan Agustus. Tapi video, bank soal, try out, dan komunitas bisa lo akses langsung hari ini.",
+    answer:
+      "Udah jalan sejak Agustus. Jadwalnya ada di menu Live Class, dan sesi yang kelewat bisa ditonton ulang lewat Live Recording.",
   },
   {
     id: 2,

@@ -30,7 +30,7 @@ export const PREMIUM_DATA = {
     {
       icon: MicrophoneStageIcon,
       iconClassName: "bg-secondary-100 border-secondary-200 text-secondary-1000",
-      title: "150+ sesi live sampai hari-H (mulai pertengahan Agustus)",
+      title: "150+ sesi live sampai hari-H",
       description:
         "Live class, masterclass, mentoring, live TKA. Agustus–Desember 1–2x/minggu, makin deket SNBT makin intensif.",
     },
@@ -43,7 +43,7 @@ export const PREMIUM_DATA = {
     },
   ] satisfies Benefit[],
   comingSoon: {
-    label: "Segera hadir, September",
+    label: "Segera hadir",
     description:
       "Aplikasi iOS & Android, AI personal tutor, tes minat-jurusan. Daftar sekarang = dapet semuanya otomatis, tanpa bayar lagi.",
   },
