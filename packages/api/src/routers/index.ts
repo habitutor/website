@@ -42,6 +42,7 @@ import { streakRouter } from "./streak";
 import { studentTryoutRouter } from "./student/tryout";
 import { subtestRouter } from "./subtest";
 import { transactionRouter } from "./transaction";
+import { wrongAnswersRouter } from "./wrong-answers";
 
 const healthCheck = pub
   .route({
@@ -150,6 +151,7 @@ export const appRouter: {
   affiliate: typeof affiliateRouter;
   streak: typeof streakRouter;
   habit: typeof habitRouter;
+  wrongAnswers: typeof wrongAnswersRouter;
   notification: typeof notificationRouter;
   recording: typeof recordingRouter;
   liveClass: typeof liveClassRouter;
@@ -170,6 +172,7 @@ export const appRouter: {
   affiliate: affiliateRouter,
   streak: streakRouter,
   habit: habitRouter,
+  wrongAnswers: wrongAnswersRouter,
   notification: notificationRouter,
   recording: recordingRouter,
   liveClass: liveClassRouter,
