@@ -102,9 +102,10 @@ const getQuestions = authed
       sesiSubtesId: "string",
     }),
   )
-  .handler(async ({ input }) => {
+  .handler(async ({ input, context }) => {
     try {
       const questions = await tryoutRepo.getQuestions({
+        userId: context.session.user.id,
         sesiSubtesId: input.sesiSubtesId,
       });
 
@@ -136,9 +137,10 @@ const submitAnswer = authed
       "isRagu?": "boolean",
     }),
   )
-  .handler(async ({ input }) => {
+  .handler(async ({ input, context }) => {
     try {
       const result = await tryoutRepo.submitAnswer({
+        userId: context.session.user.id,
         sesiId: input.sesiId,
         sesiSoalId: input.sesiSoalId,
         pilihanId: input.pilihanId || null,
@@ -155,8 +157,6 @@ const submitAnswer = authed
         jawaban: {
           id: result.id,
           sesiSoalId: result.sesiSoalId,
-          isBenar: result.isBenar,
-          poinDapat: result.poinDapat,
         },
       };
     } catch (error) {
@@ -182,10 +182,11 @@ const submitSubtest = authed
   .handler(async ({ input, context }) => {
     try {
       const result = await tryoutRepo.submitSubtest({
+        userId: context.session.user.id,
         sesiSubtesId: input.sesiSubtesId,
       });
 
-      if (!result.nextSubtes) {
+      if (!result.nextSubtes && !result.alreadyClosed) {
         await recordStreakActivity({ userId: context.session.user.id });
       }
 
@@ -217,10 +218,11 @@ const autoSubmitSubtest = authed
   .handler(async ({ input, context }) => {
     try {
       const result = await tryoutRepo.autoSubmitSubtest({
+        userId: context.session.user.id,
         sesiSubtesId: input.sesiSubtesId,
       });
 
-      if (!result.nextSubtes) {
+      if (!result.nextSubtes && !result.alreadyClosed) {
         await recordStreakActivity({ userId: context.session.user.id });
       }
 
@@ -249,9 +251,10 @@ const getResults = authed
       sesiId: "string",
     }),
   )
-  .handler(async ({ input }) => {
+  .handler(async ({ input, context }) => {
     try {
       const result = await tryoutRepo.getResult({
+        userId: context.session.user.id,
         sesiId: input.sesiId,
       });
 
@@ -308,9 +311,10 @@ const getSesiSubtesInfo = authed
       sesiSubtesId: "string",
     }),
   )
-  .handler(async ({ input }) => {
+  .handler(async ({ input, context }) => {
     try {
       return await tryoutRepo.getSesiSubtesInfo({
+        userId: context.session.user.id,
         sesiSubtesId: input.sesiSubtesId,
       });
     } catch (error) {

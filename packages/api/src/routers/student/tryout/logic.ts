@@ -38,6 +38,22 @@ export function toOrpcError(error: unknown, fallbackMessage: string): ORPCError<
   });
 }
 
+/** Sesi milik orang lain dibalas "tidak ditemukan" supaya keberadaannya tidak bocor. */
+export function assertPemilikSesi(ownerUserId: string | null | undefined, userId: string) {
+  if (ownerUserId !== userId) {
+    throw new TryoutError("NOT_FOUND", "Sesi tidak ditemukan");
+  }
+}
+
+/** Toleransi untuk jawaban yang dikirim tepat sebelum waktu habis tapi baru sampai sesudahnya. */
+const TOLERANSI_KIRIM_MS = 30_000;
+
+export function assertSubtesMasihBerjalan(sesiSubtes: { status: string; deadlineAt: Date }, now = new Date()) {
+  if (sesiSubtes.status !== "berjalan" || now.getTime() > sesiSubtes.deadlineAt.getTime() + TOLERANSI_KIRIM_MS) {
+    throw new TryoutError("CONFLICT", "Subtes ini sudah ditutup, jawaban tidak bisa diubah lagi");
+  }
+}
+
 /**
  * Fisher-Yates Shuffle - acak array dengan algoritma yang baik
  */

@@ -10,7 +10,13 @@ import {
 } from "@habitutor/db/schema/tryout";
 import { user } from "@habitutor/db/schema/user";
 import { and, desc, eq, gt } from "drizzle-orm";
-import { fisherYatesShuffle, hitungSkorSkala, TryoutError } from "./logic";
+import {
+  assertPemilikSesi,
+  assertSubtesMasihBerjalan,
+  fisherYatesShuffle,
+  hitungSkorSkala,
+  TryoutError,
+} from "./logic";
 import { canViewFreemiumPembahasan } from "./freemium-logic";
 import { peringkatRepo } from "./peringkat-repo";
 import { getSkalaTryout, hitungTotalSkorSkala } from "./skala";
@@ -208,11 +214,23 @@ export const tryoutRepo = {
    */
   getQuestions: async ({
     db = defaultDb,
+    userId,
     sesiSubtesId,
   }: {
     db?: DrizzleDatabase;
+    userId: string;
     sesiSubtesId: string;
   }): Promise<TryoutQuestionItem[]> => {
+    const sesiSubtes = await db.query.tryoutSesiSubtes.findFirst({
+      where: eq(tryoutSesiSubtes.id, sesiSubtesId),
+      columns: { subtesId: true },
+      with: { sesi: { columns: { userId: true } } },
+    });
+    if (!sesiSubtes) {
+      throw new TryoutError("NOT_FOUND", "Sesi subtes tidak ditemukan");
+    }
+    assertPemilikSesi(sesiSubtes.sesi.userId, userId);
+
     const sesiSoalList = await db.query.tryoutSesiSoal.findMany({
       where: eq(tryoutSesiSoal.sesiSubtesId, sesiSubtesId),
       orderBy: (ss) => [ss.urutanTampil],
@@ -240,24 +258,13 @@ export const tryoutRepo = {
     });
 
     if (sesiSoalList.length === 0) {
-      const sesiSubtes = await db.query.tryoutSesiSubtes.findFirst({
-        where: eq(tryoutSesiSubtes.id, sesiSubtesId),
-        columns: {
-          subtesId: true,
-        },
-      });
-
-      if (!sesiSubtes) {
-        throw new TryoutError("NOT_FOUND", "Sesi subtes tidak ditemukan");
-      }
-
       await ensureSesiSoalForSubtes({
         db,
         sesiSubtesId,
         subtesId: sesiSubtes.subtesId,
       });
 
-      return tryoutRepo.getQuestions({ db, sesiSubtesId });
+      return tryoutRepo.getQuestions({ db, userId, sesiSubtesId });
     }
 
     // Ambil jawaban yang sudah dipilih
@@ -301,6 +308,7 @@ export const tryoutRepo = {
 
   submitAnswer: async ({
     db = defaultDb,
+    userId,
     sesiId,
     sesiSoalId,
     pilihanId,
@@ -308,6 +316,7 @@ export const tryoutRepo = {
     isRagu,
   }: {
     db?: DrizzleDatabase;
+    userId: string;
     sesiId: string;
     sesiSoalId: string;
     pilihanId: string | null;
@@ -322,12 +331,17 @@ export const tryoutRepo = {
             pilihanJawaban: true,
           },
         },
+        sesiSubtes: {
+          with: { sesi: { columns: { userId: true } } },
+        },
       },
     });
 
-    if (!sesiSoal) {
+    if (!sesiSoal || sesiSoal.sesiSubtes.sesiId !== sesiId) {
       throw new TryoutError("NOT_FOUND", "Sesi soal tidak ditemukan");
     }
+    assertPemilikSesi(sesiSoal.sesiSubtes.sesi.userId, userId);
+    assertSubtesMasihBerjalan(sesiSoal.sesiSubtes);
 
     const isMultiple = sesiSoal.soal.tipe === "multiple";
     const selectedIds = isMultiple ? [...new Set(pilihanIds ?? [])] : [];
@@ -425,10 +439,12 @@ export const tryoutRepo = {
    */
   submitSubtest: async ({
     db = defaultDb,
+    userId,
     sesiSubtesId,
     isExpired = false,
   }: {
     db?: DrizzleDatabase;
+    userId: string;
     sesiSubtesId: string;
     isExpired?: boolean;
   }) => {
@@ -445,37 +461,45 @@ export const tryoutRepo = {
       throw new TryoutError("NOT_FOUND", "Sesi subtes tidak ditemukan");
     }
 
-    // Hitung skor untuk subtes ini
-    const jawabanList = await db
-      .select()
-      .from(tryoutJawaban)
-      .innerJoin(tryoutSesiSoal, eq(tryoutJawaban.sesiSoalId, tryoutSesiSoal.id))
-      .where(eq(tryoutSesiSoal.sesiSubtesId, sesiSubtesId));
+    assertPemilikSesi(sesiSubtes.sesi.userId, userId);
 
-    const totalSkor = jawabanList.reduce((sum, record) => {
-      return sum + (record.tryout_jawaban.poinDapat || 0);
-    }, 0);
+    // Subtes yang sudah ditutup tidak dinilai ulang; cukup kembalikan hasil lamanya.
+    const alreadyClosed = sesiSubtes.status !== "berjalan";
+    let updatedSesiSubtes: typeof tryoutSesiSubtes.$inferSelect = sesiSubtes;
 
-    // Cek apakah lulus
-    const nilaiMinimum = sesiSubtes.subtes.nilaiMinimum || 0;
-    const isLulus = totalSkor >= nilaiMinimum;
+    if (!alreadyClosed) {
+      // Hitung skor untuk subtes ini
+      const jawabanList = await db
+        .select()
+        .from(tryoutJawaban)
+        .innerJoin(tryoutSesiSoal, eq(tryoutJawaban.sesiSoalId, tryoutSesiSoal.id))
+        .where(eq(tryoutSesiSoal.sesiSubtesId, sesiSubtesId));
 
-    // Update sesi_subtes
-    const updatedSesiSubtesArray = await db
-      .update(tryoutSesiSubtes)
-      .set({
-        skorSubtes: totalSkor,
-        isLulus,
-        status: isExpired ? "expired" : "selesai",
-        selesaiAt: new Date(),
-      })
-      .where(eq(tryoutSesiSubtes.id, sesiSubtesId))
-      .returning();
+      const totalSkor = jawabanList.reduce((sum, record) => {
+        return sum + (record.tryout_jawaban.poinDapat || 0);
+      }, 0);
 
-    if (!updatedSesiSubtesArray[0]) {
-      throw new Error("Gagal update sesi subtes");
+      // Cek apakah lulus
+      const nilaiMinimum = sesiSubtes.subtes.nilaiMinimum || 0;
+      const isLulus = totalSkor >= nilaiMinimum;
+
+      // Update sesi_subtes
+      const updatedSesiSubtesArray = await db
+        .update(tryoutSesiSubtes)
+        .set({
+          skorSubtes: totalSkor,
+          isLulus,
+          status: isExpired ? "expired" : "selesai",
+          selesaiAt: new Date(),
+        })
+        .where(eq(tryoutSesiSubtes.id, sesiSubtesId))
+        .returning();
+
+      if (!updatedSesiSubtesArray[0]) {
+        throw new Error("Gagal update sesi subtes");
+      }
+      updatedSesiSubtes = updatedSesiSubtesArray[0];
     }
-    const updatedSesiSubtes = updatedSesiSubtesArray[0];
 
     // Cek subtes berikutnya
     const nextSubtes = await db.query.tryoutSubtes.findFirst({
@@ -526,7 +550,7 @@ export const tryoutRepo = {
         sesiSubtesId: nextSesiSubtes.id,
         subtesId: nextSubtes.id,
       });
-    } else {
+    } else if (!alreadyClosed) {
       await db
         .update(tryoutSesi)
         .set({
@@ -537,6 +561,7 @@ export const tryoutRepo = {
     }
 
     return {
+      alreadyClosed,
       currentSubtes: {
         id: updatedSesiSubtes.id,
         skorSubtes: updatedSesiSubtes.skorSubtes,
@@ -560,7 +585,7 @@ export const tryoutRepo = {
   /**
    * Ambil hasil akhir (total skor, peringkat, skor per subtes)
    */
-  getResult: async ({ db = defaultDb, sesiId }: { db?: DrizzleDatabase; sesiId: string }) => {
+  getResult: async ({ db = defaultDb, userId, sesiId }: { db?: DrizzleDatabase; userId: string; sesiId: string }) => {
     // Ambil sesi dengan user info
     const sesi = await db.query.tryoutSesi.findFirst({
       where: eq(tryoutSesi.id, sesiId),
@@ -582,6 +607,7 @@ export const tryoutRepo = {
     if (!sesi) {
       throw new TryoutError("NOT_FOUND", "Sesi tidak ditemukan");
     }
+    assertPemilikSesi(sesi.userId, userId);
 
     // Ambil semua sesi_subtes untuk hitung total skor
     const allSubtesScores = await db.query.tryoutSesiSubtes.findMany({
@@ -735,14 +761,30 @@ export const tryoutRepo = {
   /**
    * Auto submit saat waktu habis
    */
-  autoSubmitSubtest: async ({ db = defaultDb, sesiSubtesId }: { db?: DrizzleDatabase; sesiSubtesId: string }) => {
-    return tryoutRepo.submitSubtest({ db, sesiSubtesId, isExpired: true });
+  autoSubmitSubtest: async ({
+    db = defaultDb,
+    userId,
+    sesiSubtesId,
+  }: {
+    db?: DrizzleDatabase;
+    userId: string;
+    sesiSubtesId: string;
+  }) => {
+    return tryoutRepo.submitSubtest({ db, userId, sesiSubtesId, isExpired: true });
   },
 
   /**
    * Ambil info sesi subtes (untuk timer, nama subtest, dll)
    */
-  getSesiSubtesInfo: async ({ db = defaultDb, sesiSubtesId }: { db?: DrizzleDatabase; sesiSubtesId: string }) => {
+  getSesiSubtesInfo: async ({
+    db = defaultDb,
+    userId,
+    sesiSubtesId,
+  }: {
+    db?: DrizzleDatabase;
+    userId: string;
+    sesiSubtesId: string;
+  }) => {
     const sesiSubtes = await db.query.tryoutSesiSubtes.findFirst({
       where: eq(tryoutSesiSubtes.id, sesiSubtesId),
       with: {
@@ -757,6 +799,7 @@ export const tryoutRepo = {
           columns: {
             id: true,
             tryoutId: true,
+            userId: true,
           },
         },
       },
@@ -765,6 +808,7 @@ export const tryoutRepo = {
     if (!sesiSubtes) {
       throw new TryoutError("NOT_FOUND", "Sesi subtes tidak ditemukan");
     }
+    assertPemilikSesi(sesiSubtes.sesi.userId, userId);
 
     return {
       sesiSubtesId: sesiSubtes.id,
