@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useMemo } from "react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ShareCardButton } from "@/components/share/share-card-button";
+import { streakCardContent } from "@/components/share/share-card-content";
 import { cn } from "@/lib/utils";
 import { getWeekDots } from "./streak-celebration";
 import { StreakFlame } from "./streak-flame";
@@ -177,7 +179,20 @@ export function StreakDialog({ open, onOpenChange, streak, saves, maxSaves, comp
           </div>
         </div>
 
-        <div className="shrink-0 bg-white px-4 pt-3 pb-4 sm:px-5 sm:pb-5">
+        <div className="shrink-0 space-y-2 bg-white px-4 pt-3 pb-4 sm:px-5 sm:pb-5">
+          {streak > 0 && (
+            <ShareCardButton
+              className="w-full border-2 border-sr-line bg-white text-sr-blue-700 hover:bg-sr-blue-50 focus-visible:ring-sr-blue-200"
+              fileName="streak-habitutor.png"
+              card={{
+                stat: streakCardContent(streak, "belajar"),
+                mascot: "/avatar/subtest/header.webp",
+                week: getWeekDots(streak, completedToday),
+              }}
+            >
+              Bagikan streak-ku
+            </ShareCardButton>
+          )}
           {completedToday ? (
             <DialogClose className="w-full cursor-pointer rounded-sr-md border-b-4 border-sr-blue-800 bg-sr-blue-500 py-3 text-sm font-extrabold tracking-wide text-white uppercase transition-[transform,border-width] active:translate-y-1 active:border-b-0">
               Mantap, lanjut besok!

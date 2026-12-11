@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
+import { ShareCardButton } from "@/components/share/share-card-button";
+import { streakCardContent } from "@/components/share/share-card-content";
 import { StreakFlame } from "./streak-flame";
 
 const SPRING = [0.34, 1.56, 0.64, 1] as const;
@@ -226,6 +228,24 @@ export function StreakCelebration({ open, from, to, onClose, variant = "belajar"
             >
               Lanjut belajar!
             </motion.button>
+            <motion.div
+              className="mt-3 w-full"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.7 }}
+            >
+              <ShareCardButton
+                className="w-full bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20 focus-visible:ring-white/40"
+                fileName="streak-habitutor.png"
+                card={{
+                  stat: streakCardContent(to, isBrain ? "braingym" : "belajar"),
+                  mascot: isBrain ? "/avatar/brain-gym.webp" : "/avatar/subtest/header.webp",
+                  week: weekDots,
+                }}
+              >
+                Bagikan streak-ku
+              </ShareCardButton>
+            </motion.div>
           </motion.div>
         </motion.div>
       )}
