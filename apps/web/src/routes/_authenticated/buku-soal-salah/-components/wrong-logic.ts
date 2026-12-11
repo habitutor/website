@@ -75,3 +75,30 @@ export function previewText(rich: Rich) {
   const raw = "text" in rich ? rich.text : nodeText(rich.doc as Node).join(" ");
   return raw.replace(/\s+/g, " ").trim();
 }
+
+/** Subtes dengan soal belum dikuasai terbanyak. Baru disebut kalau minimal dua, supaya sarannya berarti. */
+export function weakestSubtest(items: Listed[], mastered: Mastered) {
+  const bySubtest = new Map<string, string[]>();
+  for (const item of items) {
+    if (!item.subtest || isMastered(item, mastered)) continue;
+    bySubtest.set(item.subtest, [...(bySubtest.get(item.subtest) ?? []), item.key]);
+  }
+  const [top] = [...bySubtest].sort((a, b) => b[1].length - a[1].length);
+  return top && top[1].length >= 2 ? { subtest: top[0], keys: top[1] } : null;
+}
+
+/** Soal biasa: pilihan diganti. Soal pilihan ganda kompleks: pilihan ditambah atau dibatalkan. */
+export function togglePick(picked: string[], id: string, multiple: boolean) {
+  if (!multiple) return [id];
+  return picked.includes(id) ? picked.filter((other) => other !== id) : [...picked, id];
+}
+
+/** Benar hanya kalau yang dipilih persis sama dengan kunci, sama seperti penilaian try out. */
+export function isCorrectPick(picked: string[], correct: string[]) {
+  return correct.length > 0 && picked.length === correct.length && correct.every((id) => picked.includes(id));
+}
+
+/** Web bisa tayang lebih dulu daripada API, yang versi lamanya hanya mengirim satu id. */
+export function answerIds(item: { correctId: string; chosenId: string; correctIds?: string[]; chosenIds?: string[] }) {
+  return { correct: item.correctIds ?? [item.correctId], chosen: item.chosenIds ?? [item.chosenId] };
+}

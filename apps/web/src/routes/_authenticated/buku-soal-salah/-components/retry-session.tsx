@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import type { orpc } from "@/utils/orpc";
 import { RichContent } from "./rich-content";
 import { SourceTag } from "./source-tag";
+import { answerIds, isCorrectPick, togglePick } from "./wrong-logic";
 
 type Item = Awaited<ReturnType<(typeof orpc.wrongAnswers.list)["call"]>>[number];
 
@@ -22,7 +23,7 @@ export function RetrySession({
   onExit: () => void;
 }) {
   const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const [right, setRight] = useState(0);
   const item = items[index];
@@ -45,19 +46,24 @@ export function RetrySession({
       </div>
     );
 
-  const correct = checked && picked === item.correctId;
-  const correctLabel = item.options.find((option) => option.id === item.correctId)?.label;
+  const multiple = Boolean(item.multiple);
+  const correctIds = answerIds(item).correct;
+  const correct = checked && isCorrectPick(picked, correctIds);
+  const correctLabel = item.options
+    .filter((option) => correctIds.includes(option.id))
+    .map((option) => option.label)
+    .join(", ");
   const check = () => {
-    if (!picked) return;
+    if (!picked.length) return;
     setChecked(true);
-    if (picked === item.correctId) {
+    if (isCorrectPick(picked, correctIds)) {
       setRight(right + 1);
       onMastered(item);
     }
   };
   const next = () => {
     setIndex(index + 1);
-    setPicked(null);
+    setPicked([]);
     setChecked(false);
     window.scrollTo({ top: 0 });
   };
@@ -73,25 +79,30 @@ export function RetrySession({
           </span>
           <SourceTag source={item.source} />
           <span className="min-w-0 truncate text-xs font-bold text-sr-muted">{item.subtest ?? item.sourceName}</span>
+          {multiple && (
+            <span className="rounded-full bg-sr-orange-100 px-3 py-1 text-xs font-bold text-sr-orange-700">
+              Pilih semua jawaban yang benar
+            </span>
+          )}
         </div>
 
         <div className="mb-6 text-base font-medium text-sr-ink sm:text-lg">
           <RichContent key={item.key} value={item.question} image={item.image} alt="Gambar soal" />
         </div>
 
-        <div className="flex flex-col gap-2.5" role="radiogroup" aria-label="Pilihan jawaban">
+        <div className="flex flex-col gap-2.5" role={multiple ? "group" : "radiogroup"} aria-label="Pilihan jawaban">
           {item.options.map((option) => {
-            const isSelected = picked === option.id;
-            const isRight = checked && option.id === item.correctId;
+            const isSelected = picked.includes(option.id);
+            const isRight = checked && correctIds.includes(option.id);
             const isWrong = checked && isSelected && !isRight;
             return (
               <button
                 key={option.id}
                 type="button"
-                role="radio"
+                role={multiple ? "checkbox" : "radio"}
                 aria-checked={isSelected}
                 disabled={checked}
-                onClick={() => setPicked(option.id)}
+                onClick={() => setPicked((current) => togglePick(current, option.id, multiple))}
                 className={cn(
                   "flex items-start gap-3 rounded-sr-md border-2 p-3 text-left transition-colors duration-200 outline-none focus-visible:ring-4 focus-visible:ring-sr-blue-200 sm:p-4",
                   isRight
@@ -107,7 +118,8 @@ export function RetrySession({
               >
                 <span
                   className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold transition-colors",
+                    "flex size-8 shrink-0 items-center justify-center text-sm font-extrabold transition-colors",
+                    multiple ? "rounded-sr-xs" : "rounded-full",
                     isRight
                       ? "bg-sr-live text-white"
                       : isWrong
@@ -166,7 +178,7 @@ export function RetrySession({
             {index + 1 < items.length ? "Soal berikutnya" : "Selesai"}
           </button>
         ) : (
-          <button type="button" onClick={check} disabled={!picked} className={actionButton}>
+          <button type="button" onClick={check} disabled={!picked.length} className={actionButton}>
             Cek jawaban
           </button>
         )}
