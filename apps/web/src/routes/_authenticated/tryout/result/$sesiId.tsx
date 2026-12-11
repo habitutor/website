@@ -22,6 +22,8 @@ import { cn } from "@/lib/utils";
 import { ReferralPromoCard } from "@/components/affiliate/referral-promo-card";
 import { CountUp } from "@/routes/-home/motion-bits";
 import { orpc } from "@/utils/orpc";
+import { ShareCardButton } from "@/components/share/share-card-button";
+import { tryoutCardContent } from "@/components/share/share-card-content";
 import { PembahasanPaywall } from "../-components/freemium-access";
 import { PeringkatInfo } from "../-components/peringkat-info";
 
@@ -163,6 +165,16 @@ function TryoutResultPage() {
           <span className="text-sm font-bold text-white/95">total skor</span>
         </p>
         {result.posisi && <PeringkatInfo posisi={result.posisi} />}
+        <ShareCardButton
+          className="relative mt-5 bg-white text-sr-blue-700 shadow-sr-2 hover:bg-sr-blue-50 focus-visible:ring-white/40"
+          fileName="hasil-try-out-habitutor.png"
+          card={{
+            stat: tryoutCardContent({ totalSkor: result.totalSkor, subtes: result.skorPerSubtes }),
+            mascot: "/avatar/testimone-avatar.webp",
+          }}
+        >
+          Bagikan hasilku
+        </ShareCardButton>
         <motion.img
           src="/avatar/testimone-avatar.webp"
           alt=""
