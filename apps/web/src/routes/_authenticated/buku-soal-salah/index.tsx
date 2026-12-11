@@ -18,6 +18,8 @@ import {
   SOURCES,
   sourceCounts,
   subtestsOf,
+  weakestSubtest,
+  answerIds,
   type WrongSource,
 } from "./-components/wrong-logic";
 
@@ -126,6 +128,7 @@ function WrongList() {
   );
   const counts = sourceCounts(all, mastered);
   const subtests = subtestsOf(all);
+  const weakest = weakestSubtest(all, mastered);
 
   if (items.isPending || items.isError)
     return (
@@ -214,6 +217,22 @@ function WrongList() {
           </div>
         </div>
 
+        {tab === "todo" && source === "all" && subtest === "all" && weakest && (
+          <div className="flex flex-col gap-3 rounded-sr-lg border border-sr-sun-200 bg-sr-sun-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-bold text-sr-ink-2">Kamu paling sering salah di</p>
+              <p className="text-lg leading-tight font-extrabold text-sr-ink">{weakest.subtest}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSession(weakest.keys)}
+              className="min-h-11 shrink-0 cursor-pointer rounded-2xl border-b-4 border-sr-amber bg-sr-sun-500 px-4 text-sm font-extrabold text-sr-ink active:translate-y-0.5 active:border-b-2"
+            >
+              Ulangi {weakest.keys.length} soal ini
+            </button>
+          </div>
+        )}
+
         {tab === "todo" && rows.length > 0 && (
           <button
             type="button"
@@ -236,7 +255,11 @@ function WrongList() {
         ) : (
           <ul className="space-y-3">
             {rows.slice(0, shown).map((row) => {
-              const chosen = row.options.find((option) => option.id === row.chosenId)?.label;
+              const chosenIds = answerIds(row).chosen;
+              const chosen = row.options
+                .filter((option) => chosenIds.includes(option.id))
+                .map((option) => option.label)
+                .join(", ");
               return (
                 <li key={row.key} className="rounded-sr-lg border border-sr-line bg-white p-4 shadow-sr-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-sr-muted">

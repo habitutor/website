@@ -19,8 +19,12 @@ export type WrongItem = {
   discussion: Rich;
   discussionImage: string | null;
   options: { id: string; label: string; content: Rich; image: string | null }[];
+  /** Soal pilihan ganda kompleks: jawabannya bisa lebih dari satu. */
+  multiple: boolean;
   correctId: string;
   chosenId: string;
+  correctIds: string[];
+  chosenIds: string[];
 };
 
 const hasFullAccess = (session: Session) => Boolean(session.user.isPremium) || isAdminRole(session.user.role ?? "user");
@@ -73,8 +77,9 @@ const list = authed
       if (row.key.startsWith("t:")) {
         const soal = tryout.questions.find((q) => q.id === row.key.slice(2));
         const options = tryout.options.filter((o) => o.soalId === row.key.slice(2));
-        const correct = options.find((o) => o.isBenar);
-        if (!soal || !correct) return null;
+        const correctIds = options.filter((o) => o.isBenar).map((o) => o.id);
+        if (!soal || !correctIds.length) return null;
+        const chosenIds = (row.chosenId ?? "").split(",").filter(Boolean);
         return {
           ...base,
           question: { text: soal.pertanyaan },
@@ -82,8 +87,11 @@ const list = authed
           discussion: { text: soal.pembahasan ?? "" },
           discussionImage: soal.pembahasanGambar,
           options: options.map((o) => ({ id: o.id, label: o.label, content: { text: o.isi }, image: o.gambarUrl })),
-          correctId: correct.id,
-          chosenId: row.chosenId ?? "",
+          multiple: soal.tipe === "multiple",
+          correctId: correctIds[0]!,
+          chosenId: chosenIds[0] ?? "",
+          correctIds,
+          chosenIds,
         };
       }
       const id = Number(row.key.slice(2));
@@ -98,8 +106,11 @@ const list = authed
         discussion: { doc: toDoc(question.discussionJson, question.discussion) },
         discussionImage: null,
         options: options.map((o) => ({ id: String(o.id), label: o.code, content: { text: o.content }, image: null })),
+        multiple: false,
         correctId: String(correct.id),
         chosenId: row.chosenId ?? "",
+        correctIds: [String(correct.id)],
+        chosenIds: row.chosenId ? [row.chosenId] : [],
       };
     };
 

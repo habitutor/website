@@ -8,19 +8,23 @@ function rowsOf<T>(result: unknown) {
 
 type RawAnswer = Omit<AnswerRow, "answeredAt" | "chosenId"> & { answeredAt: string | Date; chosenId: string | number };
 
-/** Semua jawaban pilihan ganda siswa dari keempat sumber, benar maupun salah. */
+/**
+ * Semua jawaban pilihan ganda siswa dari keempat sumber, benar maupun salah.
+ * Untuk soal try out pilihan ganda kompleks, chosenId berisi beberapa id dipisah koma.
+ */
 export async function answerRows(db: DrizzleDatabase, userId: string): Promise<AnswerRow[]> {
   const result = await db.execute(sql`
     select 't:' || ts.id as "key", 'tryout' as "source", t.judul as "sourceName", sub.nama_subtes as "subtest",
-      j.is_benar as "correct", coalesce(j.dijawab_at, s.selesai_at, s.updated_at) as "answeredAt", j.pilihan_id::text as "chosenId"
+      j.is_benar as "correct", coalesce(j.dijawab_at, s.selesai_at, s.updated_at) as "answeredAt",
+      coalesce(j.pilihan_id::text, array_to_string(j.pilihan_ids, ',')) as "chosenId"
     from tryout_sesi s
     join tryout t on t.id = s.tryout_id
     join tryout_jawaban j on j.sesi_id = s.id
     join tryout_sesi_soal ss on ss.id = j.sesi_soal_id
     join tryout_soal ts on ts.id = ss.soal_id
     join tryout_subtes sub on sub.id = ts.subtes_id
-    where s.user_id = ${userId} and s.status = 'selesai' and ts.tipe = 'pilgan'
-      and j.pilihan_id is not null and j.is_benar is not null
+    where s.user_id = ${userId} and s.status = 'selesai'
+      and (j.pilihan_id is not null or cardinality(j.pilihan_ids) > 0) and j.is_benar is not null
     union all
     select 'q:' || a.question_id, 'kelas', 'Latihan kelas: ' || c.title, st.name,
       a.is_correct, a.answered_at, a.selected_answer_id::text
@@ -66,6 +70,7 @@ export type TryoutQuestion = {
   gambarUrl: string | null;
   pembahasan: string | null;
   pembahasanGambar: string | null;
+  tipe: "pilgan" | "multiple";
 };
 export type TryoutOption = {
   id: string;
@@ -98,7 +103,7 @@ export async function bankDetails(db: DrizzleDatabase, ids: number[]) {
 export async function tryoutDetails(db: DrizzleDatabase, ids: string[]) {
   if (!ids.length) return { questions: [], options: [] };
   const questions = rowsOf<TryoutQuestion>(
-    await db.execute(sql`select id::text, pertanyaan, gambar_url as "gambarUrl", pembahasan, pembahasan_gambar as "pembahasanGambar"
+    await db.execute(sql`select id::text, pertanyaan, gambar_url as "gambarUrl", pembahasan, pembahasan_gambar as "pembahasanGambar", tipe
       from tryout_soal where id::text in (${idList(ids)})`),
   );
   const options = rowsOf<TryoutOption>(
