@@ -703,6 +703,7 @@ function AccountStep({ answers, onBack }: { answers: OnboardingAnswers; onBack: 
           authClient.signIn.social({
             provider: "google",
             callbackURL: `${window.location.origin}/dashboard`,
+            errorCallbackURL: `${window.location.origin}/login`,
           })
         }
         variant="outline"
