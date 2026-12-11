@@ -89,15 +89,15 @@ function drawBrand(ctx: CanvasRenderingContext2D, logo: HTMLImageElement) {
 /** Angka besar putih bergaris tebal. */
 function drawValue(ctx: CanvasRenderingContext2D, value: string) {
   ctx.save();
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "-5px";
-  fitFont(ctx, value, { size: 112, weight: 800, maxWidth: W - 50 });
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "-3px";
+  fitFont(ctx, value, { size: 84, weight: 800, maxWidth: W - 120 });
   ctx.textAlign = "center";
-  ctx.lineWidth = 10;
+  ctx.lineWidth = 8;
   ctx.lineJoin = "round";
   ctx.strokeStyle = C.ink;
-  ctx.strokeText(value, W / 2, 205);
+  ctx.strokeText(value, W / 2, 191);
   ctx.fillStyle = C.white;
-  ctx.fillText(value, W / 2, 205);
+  ctx.fillText(value, W / 2, 191);
   ctx.restore();
 }
 
