@@ -86,18 +86,21 @@ function drawBrand(ctx: CanvasRenderingContext2D, logo: HTMLImageElement) {
   ctx.fillText("Habitutor", x + 42, 46);
 }
 
-/** Angka besar putih bergaris tebal. */
+/** Angka besar putih bergaris tebal. Skor berkoma lebih panjang, jadi dibuat lebih kecil supaya tidak sesak. */
 function drawValue(ctx: CanvasRenderingContext2D, value: string) {
+  const style = value.includes(",")
+    ? { size: 84, spacing: "-3px", outline: 8, y: 191, maxWidth: W - 120 }
+    : { size: 112, spacing: "-5px", outline: 10, y: 205, maxWidth: W - 50 };
   ctx.save();
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "-3px";
-  fitFont(ctx, value, { size: 84, weight: 800, maxWidth: W - 120 });
+  if ("letterSpacing" in ctx) ctx.letterSpacing = style.spacing;
+  fitFont(ctx, value, { size: style.size, weight: 800, maxWidth: style.maxWidth });
   ctx.textAlign = "center";
-  ctx.lineWidth = 8;
+  ctx.lineWidth = style.outline;
   ctx.lineJoin = "round";
   ctx.strokeStyle = C.ink;
-  ctx.strokeText(value, W / 2, 191);
+  ctx.strokeText(value, W / 2, style.y);
   ctx.fillStyle = C.white;
-  ctx.fillText(value, W / 2, 191);
+  ctx.fillText(value, W / 2, style.y);
   ctx.restore();
 }
 

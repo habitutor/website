@@ -11,7 +11,8 @@ Viral loop gratis yang nyambung ke program afiliasi: siswa memamerkan hasil try 
 - **Kartu hasil Try Out:** skor total dan subtes terbaik ("Jago di Penalaran Umum: 720"). Tidak menampilkan semua subtes, supaya isinya selalu positif.
 - **Kartu streak:** jumlah hari beruntun (belajar atau Brain Gym) dan titik hari minggu ini.
 - Keduanya memuat ajakan, diskon dari aturan afiliasi, kode afiliasi siswa, dan `habitutor.id/r/KODE`. Nama siswa tidak ditampilkan.
-- Tombol "Bagikan":
+- Angka tanpa koma ditulis besar; skor berkoma sedikit lebih kecil.
+- Tombol "Bagikan" membuka pratinjau kartu dulu, lalu:
   - HP dengan Web Share API berkas: menu share bawaan (IG Story, WA, dll.).
   - Selain itu: gambar diunduh.
 - Lokasi tombol: header halaman hasil try out, dialog streak, dan perayaan streak.

@@ -4,7 +4,7 @@ type ShareDeps = {
   download: (blob: Blob, fileName: string) => void;
 };
 
-function downloadBlob(blob: Blob, fileName: string) {
+export function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -13,6 +13,10 @@ function downloadBlob(blob: Blob, fileName: string) {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function canShareFile(blob: Blob, fileName: string) {
+  return browserDeps().canShare({ files: [new File([blob], fileName, { type: blob.type })] });
 }
 
 const browserDeps = (): ShareDeps => ({
