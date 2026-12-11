@@ -17,7 +17,7 @@ import { PasswordInput } from "./-components/password-input";
 import { getPostLoginRedirectPath } from "./auth-routing";
 
 export const Route = createFileRoute("/_auth/login")({
-  validateSearch: type({ "redirect?": "string" }),
+  validateSearch: type({ "redirect?": "string", "error?": "string" }),
   head: () => ({
     meta: createMeta({
       title: "Masuk",
@@ -70,6 +70,7 @@ const fieldMotion = (index: number) => ({
 
 function SignInForm({ onPasswordFocusChange }: { onPasswordFocusChange: (focused: boolean) => void }) {
   const redirect = Route.useSearch({ select: (search) => search.redirect });
+  const googleError = Route.useSearch({ select: (search) => search.error });
   const navigate = useNavigate({
     from: "/",
   });
@@ -130,6 +131,28 @@ function SignInForm({ onPasswordFocusChange }: { onPasswordFocusChange: (focused
           </h1>
           <p className="text-sm text-sr-muted">Masuk kembali untuk memulai belajar lagi!</p>
         </motion.div>
+
+        {googleError && (
+          <div
+            role="alert"
+            className="mt-6 rounded-sr-md border border-sr-blue-200 bg-sr-blue-50 p-4 text-sm text-sr-ink"
+          >
+            {googleError === "account_not_linked" ? (
+              <>
+                <p className="font-bold">Email ini terdaftar pakai password</p>
+                <p className="mt-1 text-sr-ink-2">
+                  Masuk dengan email dan password di bawah. Supaya bisa pakai Google juga, ganti password sekali lewat{" "}
+                  <Link to="/forgot-password" className="font-bold text-sr-blue-600 underline">
+                    Lupa Password
+                  </Link>
+                  .
+                </p>
+              </>
+            ) : (
+              <p>Masuk dengan Google gagal. Coba lagi, atau masuk dengan email dan password.</p>
+            )}
+          </div>
+        )}
 
         <form
           onSubmit={(e) => {
@@ -218,6 +241,7 @@ function SignInForm({ onPasswordFocusChange }: { onPasswordFocusChange: (focused
               authClient.signIn.social({
                 provider: "google",
                 callbackURL: `${window.location.origin}/dashboard`,
+                errorCallbackURL: `${window.location.origin}/login`,
               });
             }}
             variant="outline"

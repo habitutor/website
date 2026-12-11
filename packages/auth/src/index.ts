@@ -6,6 +6,7 @@ import { type } from "arktype";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { emailOTP } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 import { Resend } from "resend";
 import { referral } from "./lib/referral";
 import { generateDeleteAccountEmail } from "./lib/templates/delete-account";
@@ -191,6 +192,13 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    // Kalau orang lain mendaftar duluan pakai email ini, reset password sekaligus mengeluarkannya.
+    revokeSessionsOnPasswordReset: true,
+    // Tautan reset hanya bisa dibuka pemilik email, jadi emailnya terbukti. Login Google ke akun
+    // email/password baru diizinkan Better Auth setelah email terverifikasi.
+    onPasswordReset: async ({ user }) => {
+      await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.id, user.id));
+    },
     sendResetPassword: async ({ user, url, token }) => {
       resendClient.emails
         .send({
