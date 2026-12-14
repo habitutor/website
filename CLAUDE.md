@@ -151,7 +151,7 @@ apps/web/src/routes/
 ### Testing
 
 - Use Bun Test for unit and integration tests
-- Test files should be co-located with source files: `date.test.ts`
+- Test files should be co-located with source files: `question-form.test.ts`
 - Test mocks and factories live in `packages/api/src/__tests__/`
 - Test user behavior, not implementation details
 - Keep tests fast and isolated
