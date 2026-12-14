@@ -1,5 +1,3 @@
-const DAY_MS = 24 * 60 * 60 * 1000;
-const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 const NAMA_BULAN = [
   "Januari",
   "Februari",
@@ -24,12 +22,12 @@ type TargetUtbk = { tanggal: string; perkiraan: boolean };
  */
 export const TARGET_UTBK: TargetUtbk = { tanggal: "2027-04-21", perkiraan: true };
 
-/** Hari kalender WIB menuju hari pertama UTBK. Null kalau tanggalnya sudah lewat. */
-export function hitungMundurUtbk(sekarang: Date, target: TargetUtbk = TARGET_UTBK) {
+/** Awal hari pertama UTBK (jam 00.00 WIB) sebagai waktu absolut, untuk hitung mundur per detik. */
+export function awalHariUtbk(target: TargetUtbk = TARGET_UTBK) {
+  return `${target.tanggal}T00:00:00+07:00`;
+}
+
+export function tanggalUtbkTeks(target: TargetUtbk = TARGET_UTBK) {
   const [tahun, bulan, tanggal] = target.tanggal.split("-").map(Number);
-  const hariTarget = Date.UTC(tahun, bulan - 1, tanggal) / DAY_MS;
-  const hariIni = Math.floor((sekarang.getTime() + WIB_OFFSET_MS) / DAY_MS);
-  const hari = hariTarget - hariIni;
-  if (hari < 0) return null;
-  return { hari, tanggalTeks: `${tanggal} ${NAMA_BULAN[bulan - 1]} ${tahun}`, perkiraan: target.perkiraan };
+  return `${tanggal} ${NAMA_BULAN[bulan - 1]} ${tahun}`;
 }

@@ -4,7 +4,7 @@ import { type PtnEvent, useCountdownParts } from "../-lib";
 
 const pad = (value: number) => value.toString().padStart(2, "0");
 
-function Tile({ value, label, tone }: { value: number; label: string; tone: "light" | "dark" }) {
+export function Tile({ value, label, tone }: { value: number; label: string; tone: "light" | "dark" }) {
   return (
     <div
       className={cn(
