@@ -216,7 +216,7 @@ function RouteComponent() {
                 />
               </div>
 
-              <div className="relative flex flex-col gap-2 md:mt-6 md:flex-row md:flex-wrap md:items-stretch md:gap-3">
+              <div className="relative flex flex-col gap-2 md:mt-6 md:flex-row md:flex-wrap md:items-center md:gap-3">
                 <div className="flex items-center gap-3 rounded-sr-md bg-white/12 p-3 ring-1 ring-white/15 md:max-w-2xl md:px-4 md:py-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sr-sun-500 text-sr-ink shadow-sr-sun">
                     <TargetIcon weight="fill" className="size-5" />
