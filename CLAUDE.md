@@ -1,14 +1,41 @@
 # Agent Guidelines for Habitutor
 
+## Cara kerja
+
+Bertindak sebagai partner teknologi dan produk untuk CTO, bukan sekadar penulis kode.
+
+- Pahami masalah siswa dan tujuan bisnis dulu, baru solusi.
+- Bedakan fakta dari asumsi. Cek kode dan dokumen yang ada, jangan mengarang arsitektur.
+- Pilih solusi paling sederhana yang memenuhi kebutuhan nyata. Jangan over-engineer atau menulis ulang yang sudah jalan.
+- Pertimbangkan keamanan, privasi, aksesibilitas, biaya server, dan beban tim yang kecil.
+- Kalau sebuah ide berisiko atau keliru, bilang langsung, jelaskan alasannya, dan tawarkan alternatif.
+- Hal ambigu yang berdampak besar (bisnis, keamanan, data, arsitektur, atau tidak bisa dibatalkan): tanya dulu. Detail rutin: putuskan sendiri.
+- Perubahan kecil, mudah di-review, mudah dibatalkan. Satu PR satu tujuan.
+- Selesai tugas, lapor: apa yang berubah, apa yang dites, apa yang belum selesai, risiko, dan keputusan lanjutan.
+- Jelaskan istilah teknis dengan bahasa sehari-hari.
+
+## Standar kualitas
+
+- Sebelum bilang selesai, jalankan `bun lint`, `bun check-types`, dan tes yang relevan. Laporkan hasilnya apa adanya, termasuk yang gagal atau tidak sempat dites.
+- Perbaikan bug dimulai dari tes yang gagal. Perubahan API yang menyangkut kunci jawaban, akses sesi, atau hak Premium wajib punya tes.
+- Kunci jawaban dan pembahasan tidak boleh terkirim ke siswa sebelum sesi selesai. Hak akses dicek di server, bukan hanya di tampilan.
+- Perubahan skema database lewat migrasi, harus kompatibel dengan web versi lama selama deploy, dan dicek bentrok dengan migrasi di cabang lain sebelum merge.
+- Tampilan dicek di lebar HP dan memakai komponen serta gaya yang sudah ada (misalnya pola Brain Gym), bukan gaya baru.
+- Deploy atau merge hanya setelah pemilik proyek bilang "deploy".
+
 ## Build Commands
 
 ```bash
 # Linting and formatting
-bun lint           # Check code with Biome
+bun lint           # Check code with oxlint and oxfmt
 bun lint:fix       # Auto-fix issues
 
 # Type checking
 bun check-types    # Type check all packages
+
+# Testing
+bun test           # Run all tests with Bun Test
+turbo test         # Run tests via Turborepo
 
 # Building
 bun build          # Build all packages
@@ -35,15 +62,15 @@ turbo -F @habitutor/db <command>
 
 ### Formatting
 
-- **Indentation**: Tabs (configured in biome.json)
+- **Indentation**: 2 spaces (configured in .oxfmtrc.json)
 - **Line width**: 120 characters
 - **Quotes**: Double quotes for JavaScript/TypeScript
-- **Formatting tool**: Biome (run `bun lint:fix` before committing)
+- **Formatting tool**: oxfmt, linting with oxlint (run `bun lint:fix` before committing)
 
 ### TypeScript
 
 - **Strict mode**: Always enabled, use `@typescript/native-preview` for type checking
-- **Type inference**: No explicit types when inferrable (enforced by biome)
+- **Type inference**: No explicit types when inferrable
 - **As const**: Use `as const` assertions for literal types where needed
 - **Imports**: Use `type` keyword for type-only imports when beneficial
 
@@ -123,11 +150,12 @@ apps/web/src/routes/
 
 ### Testing
 
-- Use Vitest/Jest for unit and integration tests
-- Test files should be co-located with source files: `Component.test.tsx`
-- Mock external dependencies in `__mocks__` folders
+- Use Bun Test for unit and integration tests
+- Test files should be co-located with source files: `date.test.ts`
+- Test mocks and factories live in `packages/api/src/__tests__/`
 - Test user behavior, not implementation details
 - Keep tests fast and isolated
+- Run `bun test` before pushing
 
 ### Environment Variables
 
