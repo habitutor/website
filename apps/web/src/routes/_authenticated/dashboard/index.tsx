@@ -32,6 +32,7 @@ import { NearestEvents } from "../-components/nearest-events";
 import { HabitToday } from "../-components/habit-today";
 import { UserProgress } from "../-components/user-progress";
 import { PWATutorialDialog } from "./-components/pwa-tutorial-dialog";
+import { UtbkCountdown } from "./-components/utbk-countdown";
 import { PremiumWhatsappDialog } from "./-components/premium-whatsapp-dialog";
 import { WelcomeVideoDialog } from "./-components/welcome-video-dialog";
 
@@ -215,16 +216,19 @@ function RouteComponent() {
                 />
               </div>
 
-              <div className="relative flex items-center gap-3 rounded-sr-md bg-white/12 p-3 ring-1 ring-white/15 md:mt-6 md:w-fit md:max-w-2xl md:px-4 md:py-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sr-sun-500 text-sr-ink shadow-sr-sun">
-                  <TargetIcon weight="fill" className="size-5" />
-                </span>
-                <div className="min-w-0 md:flex md:items-baseline md:gap-2">
-                  <p className="text-xs font-medium text-white/75 md:shrink-0 md:text-sm">Target kamu:</p>
-                  <p className="text-sm leading-snug font-extrabold text-white md:text-base">
-                    {dreamText || "Isi jurusan & kampus impianmu di profil"}
-                  </p>
+              <div className="relative flex flex-col gap-2 md:mt-6 md:flex-row md:flex-wrap md:items-center md:gap-3">
+                <div className="flex items-center gap-3 rounded-sr-md bg-white/12 p-3 ring-1 ring-white/15 md:max-w-2xl md:px-4 md:py-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sr-sun-500 text-sr-ink shadow-sr-sun">
+                    <TargetIcon weight="fill" className="size-5" />
+                  </span>
+                  <div className="min-w-0 md:flex md:items-baseline md:gap-2">
+                    <p className="text-xs font-medium text-white/75 md:shrink-0 md:text-sm">Target kamu:</p>
+                    <p className="text-sm leading-snug font-extrabold text-white md:text-base">
+                      {dreamText || "Isi jurusan & kampus impianmu di profil"}
+                    </p>
+                  </div>
                 </div>
+                <UtbkCountdown />
               </div>
             </div>
 
