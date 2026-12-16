@@ -1,4 +1,5 @@
 import { createContext } from "@habitutor/api/context";
+import { checkHealth } from "@habitutor/api/health";
 import { startPtnTourJobs, startTransactionReconciliationJob } from "@habitutor/api/jobs";
 import { appRouter } from "@habitutor/api/routers/index";
 import { isAdminRole } from "@habitutor/shared/auth-domain";
@@ -31,6 +32,13 @@ app.use(
     credentials: true,
   }),
 );
+
+// Dipasang sebelum middleware sesi supaya pengecekan tidak ikut membaca sesi pengguna.
+app.get("/health", async (c) => {
+  const { ok } = await checkHealth();
+  c.header("Cache-Control", "no-store");
+  return c.json({ status: ok ? "ok" : "error" }, ok ? 200 : 503);
+});
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
