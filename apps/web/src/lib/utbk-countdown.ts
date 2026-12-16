@@ -16,11 +16,10 @@ const NAMA_BULAN = [
 type TargetUtbk = { tanggal: string; perkiraan: boolean };
 
 /**
- * Hari pertama UTBK-SNBT 2027. Belum ada jadwal resmi dari SNPMB (dicek 14 Desember 2026),
- * jadi ini perkiraan dari pola 2026 (21-30 April). Setelah snpmb.id mengumumkan tanggalnya,
- * ganti `tanggal` dan ubah `perkiraan` jadi false.
+ * Hari pertama UTBK-SNBT 2027 (pelaksanaan 20-29 April), sesuai jadwal resmi di
+ * https://snpmb.id/jadwal-penting, dicek 16 Desember 2026. Ganti tiap tahun.
  */
-export const TARGET_UTBK: TargetUtbk = { tanggal: "2027-04-21", perkiraan: true };
+export const TARGET_UTBK: TargetUtbk = { tanggal: "2027-04-20", perkiraan: false };
 
 /** Awal hari pertama UTBK (jam 00.00 WIB) sebagai waktu absolut, untuk hitung mundur per detik. */
 export function awalHariUtbk(target: TargetUtbk = TARGET_UTBK) {
