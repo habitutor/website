@@ -74,6 +74,17 @@ describe("habitItems", () => {
     expect(habitItems(data({ nextMaterial: target({ hasVideo: false }) }))[1]!.to).toBe("/classes/pu/76/notes");
   });
 
+  test("says which weak subtest a mission was picked for, until it is done", () => {
+    const focused = {
+      nextMaterial: target({ focus: "Penalaran Umum" }),
+      nextPractice: target({ focus: "Penalaran Matematika" }),
+    };
+    const items = habitItems(data(focused));
+    expect(items.map((item) => item.focus)).toEqual([undefined, "Penalaran Umum", "Penalaran Matematika", undefined]);
+    expect(habitItems(data({ ...focused, material: true }))[1]!.focus).toBeUndefined();
+    expect(habitItems(data())[1]!.focus).toBeUndefined();
+  });
+
   test("offers a review once everything is finished", () => {
     const [, material, practice] = habitItems(
       data({ nextMaterial: target({ review: true }), nextPractice: target({ review: true }) }),

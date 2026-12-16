@@ -166,6 +166,11 @@ function Step({ item, current, last }: { item: HabitItem; current: boolean; last
         <span className="min-w-0 flex-1 sm:w-full sm:flex-none">
           <span className="block leading-snug font-extrabold text-sr-ink">{item.label}</span>
           <span className="line-clamp-2 text-sm leading-snug break-words text-sr-muted">{item.hint}</span>
+          {item.focus && (
+            <span className="mt-0.5 block text-sm leading-snug font-bold break-words text-sr-orange-700">
+              Perlu dikejar: {item.focus}
+            </span>
+          )}
           <span className="sr-only">{item.done ? "Sudah selesai" : "Belum selesai"}</span>
         </span>
       </Link>
