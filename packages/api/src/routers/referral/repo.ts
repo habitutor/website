@@ -23,11 +23,13 @@ export const referralRepo = {
     return result;
   },
 
+  /** Kode yang sekarang maupun kode sebelumnya sama-sama berlaku, supaya tautan lama tidak mati. */
   getCodeByCode: async ({ db = defaultDb, code }: { db?: DrizzleDatabase; code: string }) => {
+    const normalized = normalizeReferralCode(code);
     const [result] = await db
       .select()
       .from(referralCode)
-      .where(eq(referralCode.code, normalizeReferralCode(code)))
+      .where(or(eq(referralCode.code, normalized), eq(referralCode.previousCode, normalized)))
       .limit(1);
     return result;
   },

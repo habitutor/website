@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, test } from "bun:test";
 import {
   AFFILIATE,
   applyBuyerDiscount,
@@ -7,6 +7,7 @@ import {
   generateFriendlyCode,
   getCommissionAvailableAt,
   isPlausibleReferralCode,
+  checkCustomCode,
   maskName,
   normalizeReferralCode,
   validatePayoutRequest,
@@ -102,5 +103,25 @@ describe("maskName", () => {
     expect(maskName("Budi Santoso")).toBe("Budi S.");
     expect(maskName("Sari")).toBe("Sari");
     expect(maskName("  ")).toBe("Pengguna");
+  });
+});
+
+describe("checkCustomCode", () => {
+  test("accepts 4 to 10 letters or digits and uppercases them", () => {
+    expect(checkCustomCode(" rani07 ")).toEqual({ ok: true, code: "RANI07" });
+    expect(checkCustomCode("ABCD")).toEqual({ ok: true, code: "ABCD" });
+    expect(checkCustomCode("ABCDE12345")).toEqual({ ok: true, code: "ABCDE12345" });
+  });
+
+  test.each(["abc", "ABCDE123456", "rani 07", "rani-07", "rani_07", "HABITRANI", "adminku", "promo70", "anjing99"])(
+    "rejects %p",
+    (raw) => {
+      expect(checkCustomCode(raw).ok).toBe(false);
+    },
+  );
+
+  test("a custom code is recognised when a friend types it in lowercase", () => {
+    expect(isPlausibleReferralCode(normalizeReferralCode("rani07"))).toBe(true);
+    expect(normalizeReferralCode("rani07")).toBe("RANI07");
   });
 });

@@ -15,14 +15,12 @@ async function run<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-const rules = authed
-  .route({ path: "/affiliate/rules", method: "GET", tags: ["Affiliate"] })
-  .handler(() => ({
-    buyerDiscountPercent: AFFILIATE.BUYER_DISCOUNT_PERCENT,
-    commissionPercent: AFFILIATE.COMMISSION_PERCENT,
-    holdDays: AFFILIATE.HOLD_DAYS,
-    minPayout: AFFILIATE.MIN_PAYOUT,
-  }));
+const rules = authed.route({ path: "/affiliate/rules", method: "GET", tags: ["Affiliate"] }).handler(() => ({
+  buyerDiscountPercent: AFFILIATE.BUYER_DISCOUNT_PERCENT,
+  commissionPercent: AFFILIATE.COMMISSION_PERCENT,
+  holdDays: AFFILIATE.HOLD_DAYS,
+  minPayout: AFFILIATE.MIN_PAYOUT,
+}));
 
 const overview = authed
   .route({ path: "/affiliate/overview", method: "GET", tags: ["Affiliate"] })
@@ -43,6 +41,16 @@ const refreshCode = authedRateLimited
   .handler(({ context }) =>
     run(async () => {
       const row = await affiliateRepo.refreshLegacyCode({ userId: context.session.user.id });
+      return { code: row.code };
+    }),
+  );
+
+const setCode = authedRateLimited
+  .route({ path: "/affiliate/code", method: "POST", tags: ["Affiliate"] })
+  .input(type({ code: "string" }))
+  .handler(({ input, context }) =>
+    run(async () => {
+      const row = await affiliateRepo.setCustomCode({ userId: context.session.user.id, code: input.code });
       return { code: row.code };
     }),
   );
@@ -120,7 +128,7 @@ const adminPayoutRejected = admin
     }),
   );
 
-export const affiliateRouter = { rules, overview, discount, requestPayout, refreshCode };
+export const affiliateRouter = { rules, overview, discount, requestPayout, refreshCode, setCode };
 
 export const adminAffiliateRouter = {
   summary: adminSummary,

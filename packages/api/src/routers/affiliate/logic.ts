@@ -2,9 +2,16 @@
  * Aturan program afiliasi. Semua angka bisnis ada di AFFILIATE supaya gampang disesuaikan dan diuji.
  * Fungsi di file ini murni (tanpa database) agar perilakunya bisa dites dan dijelaskan ke tim.
  */
-import { FRIENDLY_CODE_LENGTH, LEGACY_CODE_LENGTH, generateFriendlyCode } from "@habitutor/shared/referral-code";
+import {
+  CUSTOM_CODE_MAX_LENGTH,
+  CUSTOM_CODE_MIN_LENGTH,
+  FRIENDLY_CODE_LENGTH,
+  LEGACY_CODE_LENGTH,
+  checkCustomCode,
+  generateFriendlyCode,
+} from "@habitutor/shared/referral-code";
 
-export { FRIENDLY_CODE_LENGTH, LEGACY_CODE_LENGTH, generateFriendlyCode };
+export { FRIENDLY_CODE_LENGTH, LEGACY_CODE_LENGTH, checkCustomCode, generateFriendlyCode };
 
 export const AFFILIATE = {
   /** Potongan yang langsung didapat teman di checkout (pembelian Premium pertama). */
@@ -16,14 +23,15 @@ export const AFFILIATE = {
   MIN_PAYOUT: 50_000,
 } as const;
 
-/** Kode lama (11 karakter, peka huruf besar/kecil) dibiarkan apa adanya; kode baru tidak peka huruf besar/kecil. */
+/** Kode lama (11 karakter, peka huruf besar/kecil) dibiarkan apa adanya; kode lain tidak peka huruf besar/kecil. */
 export function normalizeReferralCode(raw: string) {
   const code = raw.trim();
   return code.length === LEGACY_CODE_LENGTH ? code : code.toUpperCase();
 }
 
 export function isPlausibleReferralCode(code: string) {
-  return code.length === LEGACY_CODE_LENGTH || (code.length === FRIENDLY_CODE_LENGTH && /^[A-Z0-9]+$/.test(code));
+  if (code.length === LEGACY_CODE_LENGTH) return true;
+  return code.length >= CUSTOM_CODE_MIN_LENGTH && code.length <= CUSTOM_CODE_MAX_LENGTH && /^[A-Z0-9]+$/.test(code);
 }
 
 export function applyBuyerDiscount(price: number) {

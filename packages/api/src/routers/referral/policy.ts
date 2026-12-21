@@ -15,7 +15,7 @@ type ReferralValidationMessages = {
 
 export const REFERRAL_VALIDATION_MESSAGES = {
   standard: {
-    invalidLength: "Kode referral harus 11 karakter.",
+    invalidLength: "Kode referral tidak valid.",
     notFound: "Kode referral tidak ditemukan.",
     ownCode: "Kamu tidak bisa menggunakan kode referral milikmu sendiri.",
     alreadyUsed: "Kamu sudah pernah menggunakan kode referral.",
