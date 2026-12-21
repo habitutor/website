@@ -7,6 +7,8 @@ export const referralCode = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     code: text("code").notNull().unique(),
+    /** Kode sebelum siswa memilih sendiri. Tetap berlaku, dan menandai jatah ganti sudah terpakai. */
+    previousCode: text("previous_code").unique(),
     userId: text("user_id")
       .notNull()
       .unique()

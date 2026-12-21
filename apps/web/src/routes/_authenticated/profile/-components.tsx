@@ -20,6 +20,7 @@ import { Image } from "@unpic/react";
 import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { CustomCodeDialog } from "@/components/affiliate/custom-code-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -193,8 +194,10 @@ function ReferralCard({
   count,
   copied,
   isGenerating,
+  canChange,
   onAction,
 }: {
+  canChange: boolean;
   code: string | null;
   count: number;
   copied: boolean;
@@ -255,6 +258,7 @@ function ReferralCard({
           )}
         </motion.button>
       </div>
+      {code && canChange && <CustomCodeDialog currentCode={code} className="relative mt-1" />}
 
       <div className="relative mt-3 flex items-center gap-2 rounded-sr-md bg-white/50 px-3 py-2.5">
         <UsersThreeIcon weight="fill" className="size-5 text-sr-amber-700" />
@@ -597,6 +601,7 @@ export default function ProfilePage() {
             <ReferralCard
               code={referralCode}
               count={referralCount}
+              canChange={profileData?.canChangeReferralCode ?? false}
               copied={copied}
               isGenerating={generateReferralMutation.isPending}
               onAction={handleReferralButtonClick}

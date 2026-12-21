@@ -1,11 +1,18 @@
 import { type DrizzleDatabase, db as defaultDb } from "@habitutor/db";
 import { affiliateCommission, affiliatePayout } from "@habitutor/db/schema/affiliate";
 import { referralCode, referralUsage } from "@habitutor/db/schema/referral";
-import { product, transaction } from "@habitutor/db/schema/transaction";
+import { product, promoCode, transaction } from "@habitutor/db/schema/transaction";
 import { user } from "@habitutor/db/schema/user";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { referralRepo } from "../referral/repo";
-import { computeBalance, FRIENDLY_CODE_LENGTH, generateFriendlyCode, maskName, validatePayoutRequest } from "./logic";
+import {
+  checkCustomCode,
+  computeBalance,
+  generateFriendlyCode,
+  LEGACY_CODE_LENGTH,
+  maskName,
+  validatePayoutRequest,
+} from "./logic";
 
 export class AffiliateError extends Error {
   constructor(
@@ -44,12 +51,18 @@ export const affiliateRepo = {
   }) => {
     const typed = code?.trim();
     if (await hasSuccessfulPremium(db, userId)) {
-      if (typed) throw new AffiliateError("BAD_REQUEST", "Kode referral hanya berlaku untuk pembelian Premium pertama.");
+      if (typed)
+        throw new AffiliateError("BAD_REQUEST", "Kode referral hanya berlaku untuk pembelian Premium pertama.");
       return null;
     }
 
     if (typed) {
-      const validation = await referralRepo.validateCodeForUser({ db, userId, code: typed, allowPendingSameCode: true });
+      const validation = await referralRepo.validateCodeForUser({
+        db,
+        userId,
+        code: typed,
+        allowPendingSameCode: true,
+      });
       if (!validation.ok) {
         const message = {
           invalid_length: "Kode referral tidak valid.",
@@ -81,7 +94,7 @@ export const affiliateRepo = {
   refreshLegacyCode: async ({ db = defaultDb, userId }: { db?: DrizzleDatabase; userId: string }) => {
     const current = await referralRepo.getCodeByUserId({ db, userId });
     if (!current) return referralRepo.generateAndStoreCode({ db, userId });
-    if (current.code.length === FRIENDLY_CODE_LENGTH) return current;
+    if (current.code.length !== LEGACY_CODE_LENGTH) return current;
     const [used] = await db
       .select({ id: referralUsage.id })
       .from(referralUsage)
@@ -101,6 +114,40 @@ export const affiliateRepo = {
       }
     }
     throw new AffiliateError("CONFLICT", "Gagal membuat kode baru. Coba lagi.");
+  },
+
+  /** Siswa memilih kodenya sendiri, sekali saja. Kode yang lama disimpan dan tetap berlaku. */
+  setCustomCode: async ({ db = defaultDb, userId, code }: { db?: DrizzleDatabase; userId: string; code: string }) => {
+    const check = checkCustomCode(code);
+    if (!check.ok) throw new AffiliateError("BAD_REQUEST", check.message);
+
+    const current =
+      (await referralRepo.getCodeByUserId({ db, userId })) ?? (await referralRepo.generateAndStoreCode({ db, userId }));
+    if (current.previousCode) throw new AffiliateError("CONFLICT", "Kode hanya bisa diganti satu kali.");
+    if (current.code === check.code) throw new AffiliateError("BAD_REQUEST", "Itu sudah kodemu sekarang.");
+
+    const taken = new AffiliateError("CONFLICT", "Kode itu sudah dipakai. Coba yang lain.");
+    if (await referralRepo.getCodeByCode({ db, code: check.code })) throw taken;
+    const [promo] = await db
+      .select({ id: promoCode.id })
+      .from(promoCode)
+      .where(sql`upper(${promoCode.code}) = ${check.code}`)
+      .limit(1);
+    if (promo) throw taken;
+
+    let updated: { code: string } | undefined;
+    try {
+      [updated] = await db
+        .update(referralCode)
+        .set({ code: check.code, previousCode: current.code })
+        .where(and(eq(referralCode.id, current.id), isNull(referralCode.previousCode)))
+        .returning();
+    } catch {
+      // Keduluan siswa lain yang memilih kode sama di saat bersamaan.
+      throw taken;
+    }
+    if (!updated) throw new AffiliateError("CONFLICT", "Kode hanya bisa diganti satu kali.");
+    return updated;
   },
 
   getCodeOwner: async ({ db = defaultDb, referralCodeId }: { db?: DrizzleDatabase; referralCodeId: string }) => {
@@ -194,6 +241,7 @@ export const affiliateRepo = {
 
     return {
       code: codeRecord.code,
+      canCustomizeCode: !codeRecord.previousCode,
       signupCount: referred.length,
       buyerCount: referrals.filter((r) => r.status === "holding" || r.status === "earned").length,
       balance,

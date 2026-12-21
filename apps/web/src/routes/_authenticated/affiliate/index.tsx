@@ -13,6 +13,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { MotionStagger, MotionStaggerItem } from "@/components/motion/motion-components";
 import { useAffiliateSeen } from "@/hooks/data/use-affiliate-seen";
+import { CustomCodeDialog } from "@/components/affiliate/custom-code-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -107,8 +108,14 @@ function RouteComponent() {
             <Skeleton className="mt-3 h-24 w-full" />
           ) : (
             <div className="mt-3 grid gap-3">
-              <CopyRow label="Kode referral" value={data?.code ?? ""} onCopy={() => copy(data?.code ?? "", "Kode")} mono />
-              {data && data.code.length !== 8 && data.signupCount === 0 && <RefreshCodeButton />}
+              <CopyRow
+                label="Kode referral"
+                value={data?.code ?? ""}
+                onCopy={() => copy(data?.code ?? "", "Kode")}
+                mono
+              />
+              {data && data.code.length === 11 && data.signupCount === 0 && <RefreshCodeButton />}
+              {data?.canCustomizeCode && <CustomCodeDialog currentCode={data.code} />}
               <CopyRow label="Link ajakan" value={link} onCopy={() => copy(link, "Link")} />
               <div className="flex flex-wrap gap-2">
                 <Button asChild className="rounded-full">
@@ -140,8 +147,18 @@ function RouteComponent() {
 
       <MotionStaggerItem>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat icon={<UserPlusIcon weight="fill" />} label="Teman daftar" value={data ? <CountUp to={data.signupCount} /> : undefined} pending={isPending} />
-          <Stat icon={<UsersThreeIcon weight="fill" />} label="Teman beli" value={data ? <CountUp to={data.buyerCount} /> : undefined} pending={isPending} />
+          <Stat
+            icon={<UserPlusIcon weight="fill" />}
+            label="Teman daftar"
+            value={data ? <CountUp to={data.signupCount} /> : undefined}
+            pending={isPending}
+          />
+          <Stat
+            icon={<UsersThreeIcon weight="fill" />}
+            label="Teman beli"
+            value={data ? <CountUp to={data.buyerCount} /> : undefined}
+            pending={isPending}
+          />
           <Stat
             icon={<ClockIcon weight="fill" />}
             label="Komisi ditahan"
@@ -184,7 +201,9 @@ function RouteComponent() {
                       <p className="text-xs text-sr-muted">{formatWibDate(item.joinedAt)}</p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", REFERRAL_STATUS[item.status].tone)}>
+                      <span
+                        className={cn("rounded-full px-2.5 py-1 text-xs font-bold", REFERRAL_STATUS[item.status].tone)}
+                      >
                         {REFERRAL_STATUS[item.status].label}
                       </span>
                       {item.commission !== null && (
@@ -217,7 +236,12 @@ function RouteComponent() {
                         {payout.note ? ` · ${payout.note}` : ""}
                       </p>
                     </div>
-                    <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", PAYOUT_STATUS[payout.status as keyof typeof PAYOUT_STATUS]?.tone)}>
+                    <span
+                      className={cn(
+                        "rounded-full px-2.5 py-1 text-xs font-bold",
+                        PAYOUT_STATUS[payout.status as keyof typeof PAYOUT_STATUS]?.tone,
+                      )}
+                    >
                       {PAYOUT_STATUS[payout.status as keyof typeof PAYOUT_STATUS]?.label ?? payout.status}
                     </span>
                   </li>
@@ -270,7 +294,12 @@ function CopyRow({ label, value, onCopy, mono }: { label: string; value: string;
     <div className="grid gap-1.5">
       <Label>{label}</Label>
       <div className="flex gap-2">
-        <Input readOnly aria-label={label} value={value} className={cn("h-11", mono && "font-mono text-lg font-black tracking-widest")} />
+        <Input
+          readOnly
+          aria-label={label}
+          value={value}
+          className={cn("h-11", mono && "font-mono text-lg font-black tracking-widest")}
+        />
         <Button type="button" variant="outline" className="h-11 rounded-full" onClick={onCopy}>
           <CopyIcon /> Salin
         </Button>
@@ -295,15 +324,21 @@ function Stat({
   pending?: boolean;
 }) {
   return (
-    <div className={cn(
+    <div
+      className={cn(
         "rounded-sr-lg border p-4 shadow-sr-1 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sr-2",
         highlight ? "border-sr-sun-300 bg-sr-sun-100" : "border-sr-line bg-white",
-      )}>
+      )}
+    >
       <div className="flex items-center gap-1.5 text-xs font-bold text-sr-muted [&>svg]:size-4">
         {icon}
         {label}
       </div>
-      {pending ? <Skeleton className="mt-2 h-7 w-20" /> : <p className="mt-1 text-xl font-black text-sr-ink">{value ?? 0}</p>}
+      {pending ? (
+        <Skeleton className="mt-2 h-7 w-20" />
+      ) : (
+        <p className="mt-1 text-xl font-black text-sr-ink">{value ?? 0}</p>
+      )}
       {hint && <p className="mt-0.5 text-[11px] text-sr-muted">{hint}</p>}
     </div>
   );
@@ -375,11 +410,21 @@ function PayoutCard({
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="po-bank">Bank / e-wallet</Label>
-            <Input id="po-bank" value={bankName} onChange={(e) => setBankName(e.target.value)} placeholder="Contoh: BCA" />
+            <Input
+              id="po-bank"
+              value={bankName}
+              onChange={(e) => setBankName(e.target.value)}
+              placeholder="Contoh: BCA"
+            />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="po-number">Nomor rekening</Label>
-            <Input id="po-number" inputMode="numeric" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} />
+            <Input
+              id="po-number"
+              inputMode="numeric"
+              value={accountNumber}
+              onChange={(e) => setAccountNumber(e.target.value)}
+            />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="po-name">Nama pemilik rekening</Label>
