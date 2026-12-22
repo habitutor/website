@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import {
+  dashboardAction,
   filterItems,
   answerIds,
   isCorrectPick,
   isMastered,
   parseMastered,
+  parseTried,
+  practiceOrder,
   previewText,
   pruneMastered,
   sourceCounts,
@@ -136,5 +139,41 @@ describe("answerIds", () => {
       correct: ["a", "c"],
       chosen: ["b", "d"],
     });
+  });
+});
+
+describe("practiceOrder", () => {
+  test("puts questions already tried today at the back, keeping the rest in order", () => {
+    expect(practiceOrder(["a", "b", "c", "d"], new Set(["a", "c"]))).toEqual(["b", "d", "a", "c"]);
+  });
+
+  test("keeps the order when nothing was tried today", () => {
+    expect(practiceOrder(["a", "b"], new Set())).toEqual(["a", "b"]);
+  });
+});
+
+describe("parseTried", () => {
+  test("remembers today's tries and forgets them the next day", () => {
+    const raw = JSON.stringify({ day: "2026-12-22", keys: ["a", "b"] });
+    expect([...parseTried(raw, "2026-12-22")]).toEqual(["a", "b"]);
+    expect(parseTried(raw, "2026-12-23").size).toBe(0);
+  });
+
+  test("ignores missing or broken data", () => {
+    expect(parseTried(null, "2026-12-22").size).toBe(0);
+    expect(parseTried("{rusak", "2026-12-22").size).toBe(0);
+    expect(parseTried(JSON.stringify({ day: "2026-12-22", keys: "a" }), "2026-12-22").size).toBe(0);
+  });
+});
+
+describe("dashboardAction", () => {
+  test("offers a short set when there are questions left", () => {
+    expect(dashboardAction({ open: 40, locked: false })).toEqual({ label: "Latihan 5 soal", start: true });
+    expect(dashboardAction({ open: 3, locked: false })).toEqual({ label: "Latihan 3 soal", start: true });
+  });
+
+  test("does not offer practice that cannot start", () => {
+    expect(dashboardAction({ open: 0, locked: false })).toEqual({ label: "Lihat", start: false });
+    expect(dashboardAction({ open: 12, locked: true })).toEqual({ label: "Premium", start: false });
   });
 });

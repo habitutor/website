@@ -11,10 +11,13 @@ import { orpc } from "@/utils/orpc";
 import { RetrySession } from "./-components/retry-session";
 import { SourceTag } from "./-components/source-tag";
 import { useMastered } from "./-components/use-mastered";
+import { useTriedToday } from "./-components/use-tried";
 import {
   filterItems,
   isMastered,
+  practiceOrder,
   previewText,
+  SET_SIZE,
   SOURCES,
   sourceCounts,
   subtestsOf,
@@ -23,7 +26,8 @@ import {
   type WrongSource,
 } from "./-components/wrong-logic";
 
-type Search = { source?: WrongSource };
+/** `latihan` dipakai tombol di dashboard untuk langsung membuka satu set latihan. */
+type Search = { source?: WrongSource; latihan?: boolean };
 
 export const Route = createFileRoute("/_authenticated/buku-soal-salah/")({
   head: () => ({
@@ -35,6 +39,7 @@ export const Route = createFileRoute("/_authenticated/buku-soal-salah/")({
   }),
   validateSearch: (search: Record<string, unknown>): Search => ({
     source: SOURCES.some((s) => s.value === search.source) ? (search.source as WrongSource) : undefined,
+    latihan: search.latihan === true || search.latihan === "true" ? true : undefined,
   }),
   component: BukuSoalSalahPage,
 });
@@ -106,8 +111,14 @@ function LockedPanel() {
 
 function WrongList() {
   const search = Route.useSearch();
+  const navigate = Route.useNavigate();
   const items = useQuery(orpc.wrongAnswers.list.queryOptions());
   const { mastered, master, reopen, prune } = useMastered();
+  const { tried, markTried } = useTriedToday();
+  // Tanda dikuasai dan dicoba dibaca dari perangkat setelah tampil; latihan dari dashboard menunggu keduanya.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+  const [fromDashboard, setFromDashboard] = useState(false);
   const [source, setSource] = useState<WrongSource | "all">(search.source ?? "all");
   const [subtest, setSubtest] = useState("all");
   const [tab, setTab] = useState<"todo" | "done">("todo");
@@ -117,6 +128,22 @@ function WrongList() {
     setSessionState(keys);
     window.scrollTo({ top: 0 });
   };
+  const practice = (keys: string[]) => setSession(practiceOrder(keys, tried));
+
+  useEffect(() => {
+    if (!search.latihan || !hydrated || !items.data) return;
+    const todo = filterItems(items.data, { source: "all", subtest: "all", mastered, tab: "todo" });
+    if (todo.length) {
+      setSessionState(
+        practiceOrder(
+          todo.map((row) => row.key),
+          tried,
+        ),
+      );
+      setFromDashboard(true);
+    }
+    void navigate({ search: (current) => ({ ...current, latihan: undefined }), replace: true });
+  }, [search.latihan, hydrated, items.data, mastered, tried, navigate]);
 
   const all = useMemo(() => items.data ?? [], [items.data]);
   useEffect(() => {
@@ -147,7 +174,9 @@ function WrongList() {
       <RetrySession
         items={session.map((key) => all.find((item) => item.key === key)!).filter(Boolean)}
         onMastered={master}
-        onExit={() => setSession(null)}
+        onMissed={(item) => markTried(item.key)}
+        onExit={() => (fromDashboard ? void navigate({ to: "/dashboard" }) : setSession(null))}
+        exitLabel={fromDashboard ? "Kembali ke dashboard" : undefined}
       />
     );
 
@@ -217,6 +246,16 @@ function WrongList() {
           </div>
         </div>
 
+        {tab === "todo" && rows.length > 0 && (
+          <button
+            type="button"
+            onClick={() => practice(rows.map((row) => row.key))}
+            className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl border-b-4 border-sr-blue-800 bg-sr-blue-500 font-extrabold text-white active:translate-y-0.5 active:border-b-2"
+          >
+            Latihan {Math.min(rows.length, SET_SIZE)} soal
+          </button>
+        )}
+
         {tab === "todo" && source === "all" && subtest === "all" && weakest && (
           <div className="flex flex-col gap-3 rounded-sr-lg border border-sr-sun-200 bg-sr-sun-100 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -225,22 +264,12 @@ function WrongList() {
             </div>
             <button
               type="button"
-              onClick={() => setSession(weakest.keys)}
+              onClick={() => practice(weakest.keys)}
               className="min-h-11 shrink-0 cursor-pointer rounded-2xl border-b-4 border-sr-amber bg-sr-sun-500 px-4 text-sm font-extrabold text-sr-ink active:translate-y-0.5 active:border-b-2"
             >
-              Ulangi {weakest.keys.length} soal ini
+              Latihan subtes ini
             </button>
           </div>
-        )}
-
-        {tab === "todo" && rows.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setSession(rows.map((row) => row.key))}
-            className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl border-b-4 border-sr-blue-800 bg-sr-blue-500 font-extrabold text-white active:translate-y-0.5 active:border-b-2"
-          >
-            Ulangi {rows.length} soal berurutan
-          </button>
         )}
 
         {rows.length === 0 ? (

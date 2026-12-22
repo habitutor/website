@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import type { orpc } from "@/utils/orpc";
 import { RichContent } from "./rich-content";
 import { SourceTag } from "./source-tag";
-import { answerIds, isCorrectPick, togglePick } from "./wrong-logic";
+import { answerIds, isCorrectPick, SET_SIZE, togglePick } from "./wrong-logic";
 
 type Item = Awaited<ReturnType<(typeof orpc.wrongAnswers.list)["call"]>>[number];
 
@@ -12,27 +12,42 @@ type Item = Awaited<ReturnType<(typeof orpc.wrongAnswers.list)["call"]>>[number]
 const actionButton =
   "mx-auto block w-full max-w-3xl cursor-pointer rounded-sr-md border-b-4 border-sr-amber bg-sr-sun-500 py-3.5 text-base font-extrabold tracking-wide text-sr-ink uppercase transition-[transform,border-width,opacity] outline-none focus-visible:ring-4 focus-visible:ring-sr-sun-200 active:translate-y-1 active:border-b-0 disabled:cursor-not-allowed disabled:opacity-40";
 
-/** Mengerjakan ulang soal satu per satu. Dicek di perangkat; riwayat jawaban asli tidak berubah. */
+/** Mengerjakan ulang soal per set. Dicek di perangkat; riwayat jawaban asli tidak berubah. */
 export function RetrySession({
-  items,
+  items: allItems,
   onMastered,
+  onMissed,
   onExit,
+  exitLabel = "Kembali ke daftar",
 }: {
   items: Item[];
   onMastered: (item: Item) => void;
+  /** Soal yang dicoba lagi tapi masih salah, supaya tidak langsung muncul paling depan di set berikutnya. */
+  onMissed: (item: Item) => void;
   onExit: () => void;
+  exitLabel?: string;
 }) {
+  const [start, setStart] = useState(0);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const [right, setRight] = useState(0);
+  const items = allItems.slice(start, start + SET_SIZE);
+  const left = allItems.length - start - items.length;
   const item = items[index];
   const answered = index + (checked ? 1 : 0);
+
+  const nextSet = () => {
+    setStart(start + SET_SIZE);
+    setIndex(0);
+    setRight(0);
+    window.scrollTo({ top: 0 });
+  };
 
   if (!item)
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        <TopBar onExit={onExit} current={items.length} total={items.length} progress={1} />
+        <TopBar onExit={onExit} exitLabel={exitLabel} current={items.length} total={items.length} progress={1} />
         <div className="rounded-sr-xl border border-sr-line bg-white p-6 text-center shadow-sr-1 sm:p-8">
           <img src="/avatar/subtest/pu.webp" alt="" className="mx-auto h-28 w-auto" />
           <p className="mt-3 text-xl font-extrabold text-sr-ink">Selesai!</p>
@@ -40,8 +55,21 @@ export function RetrySession({
             {right} dari {items.length} soal sekarang kamu jawab benar.
           </p>
         </div>
-        <button type="button" onClick={onExit} className={actionButton}>
-          Kembali ke daftar
+        {left > 0 && (
+          <button type="button" onClick={nextSet} className={actionButton}>
+            Lanjut {Math.min(left, SET_SIZE)} soal lagi
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onExit}
+          className={
+            left > 0
+              ? "mx-auto min-h-11 cursor-pointer px-4 font-bold text-sr-blue-700 underline-offset-4 hover:underline"
+              : actionButton
+          }
+        >
+          {left > 0 ? "Selesai dulu" : exitLabel}
         </button>
       </div>
     );
@@ -59,7 +87,7 @@ export function RetrySession({
     if (isCorrectPick(picked, correctIds)) {
       setRight(right + 1);
       onMastered(item);
-    }
+    } else onMissed(item);
   };
   const next = () => {
     setIndex(index + 1);
@@ -70,7 +98,13 @@ export function RetrySession({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-28 md:pb-8">
-      <TopBar onExit={onExit} current={index + 1} total={items.length} progress={answered / items.length} />
+      <TopBar
+        onExit={onExit}
+        exitLabel={exitLabel}
+        current={index + 1}
+        total={items.length}
+        progress={answered / items.length}
+      />
 
       <div className="rounded-sr-xl border border-sr-line bg-white p-4 shadow-sr-1 sm:p-6 md:p-8">
         <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -189,11 +223,13 @@ export function RetrySession({
 
 function TopBar({
   onExit,
+  exitLabel,
   current,
   total,
   progress,
 }: {
   onExit: () => void;
+  exitLabel: string;
   current: number;
   total: number;
   progress: number;
@@ -204,7 +240,7 @@ function TopBar({
         <button
           type="button"
           onClick={onExit}
-          aria-label="Kembali ke daftar"
+          aria-label={exitLabel}
           className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-sr-sm bg-sr-blue-50 text-sr-blue-700 transition-colors outline-none hover:bg-sr-blue-100 focus-visible:ring-4 focus-visible:ring-sr-blue-200"
         >
           <ArrowLeftIcon weight="bold" className="size-5" />

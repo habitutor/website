@@ -6,7 +6,7 @@ import { CountUp } from "@/routes/-home/motion-bits";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
 import { useMastered } from "@/routes/_authenticated/buku-soal-salah/-components/use-mastered";
-import { isMastered } from "@/routes/_authenticated/buku-soal-salah/-components/wrong-logic";
+import { dashboardAction, isMastered } from "@/routes/_authenticated/buku-soal-salah/-components/wrong-logic";
 import { habitTodayOptions } from "./habit-today-query";
 import { Accent, SectionCard } from "./section-card";
 
@@ -48,6 +48,7 @@ export const UserProgress = () => {
  */
 const ProgressCard = ({
   to,
+  search,
   className,
   label,
   labelClassName = "text-white/95",
@@ -60,6 +61,8 @@ const ProgressCard = ({
   tilt,
 }: {
   to: "/classes" | "/buku-soal-salah" | "/tryout" | "/dashboard/flashcard" | "/dashboard/flashcard/result";
+  /** Hanya untuk Buku Soal Salahku: langsung membuka satu set latihan. */
+  search?: { latihan: true };
   className: string;
   label: string;
   labelClassName?: string;
@@ -74,6 +77,7 @@ const ProgressCard = ({
 }) => (
   <Link
     to={to}
+    search={search}
     className={cn(
       "group relative flex sr-lift items-center gap-3 overflow-hidden rounded-sr-lg py-2 pr-4 pl-2 sm:min-h-48 sm:flex-col sm:items-start sm:gap-0 sm:p-4 md:p-5",
       className,
@@ -131,10 +135,12 @@ const Material = () => {
 const WrongAnswers = ({ items, locked }: { items: { key: string; answeredAt: Date | string }[]; locked: boolean }) => {
   const { mastered } = useMastered();
   const open = items.filter((item) => !isMastered(item, mastered)).length;
+  const { label, start } = dashboardAction({ open, locked });
 
   return (
     <ProgressCard
       to="/buku-soal-salah"
+      search={start ? { latihan: true } : undefined}
       className="bg-linear-to-br from-sr-orange-500 to-sr-orange-700 text-white shadow-sr-2"
       label="Buku Soal Salahku"
       value={
@@ -142,7 +148,7 @@ const WrongAnswers = ({ items, locked }: { items: { key: string; answeredAt: Dat
           <CountUp to={open} /> <span className="text-base font-bold sm:text-lg">soal</span>
         </p>
       }
-      action={locked ? "Premium" : "Ulangi"}
+      action={label}
       actionIcon={locked ? <LockSimpleIcon weight="fill" className="size-4" /> : arrow}
       actionClassName="bg-white/20 text-white ring-1 ring-white/25 group-hover:bg-white/30"
       mascot="/avatar/subtest/pu.webp"
