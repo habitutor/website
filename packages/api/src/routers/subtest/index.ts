@@ -7,6 +7,7 @@ import { authed, authedRateLimited } from "../../index";
 import { isAdminRole } from "@habitutor/shared/auth-domain";
 import { canAccessContent } from "@habitutor/shared/content-access";
 import { convertToTiptap } from "../../lib/tiptap";
+import { recordMissionDay } from "../habit/mission-day";
 import { recordStreakActivity } from "../streak/service";
 import { practiceRouter } from "./practice";
 import { subtestRepo } from "./repo";
@@ -275,6 +276,7 @@ const updateProgress = authed
 
     if (input.videoCompleted || input.noteCompleted || input.practiceQuestionsCompleted) {
       await recordStreakActivity({ userId: context.session.user.id });
+      await recordMissionDay({ sessionUser: context.session.user });
     }
 
     return { message: "Progress berhasil disimpan" };

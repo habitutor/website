@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { habitItems, jakartaWeekdayIndex } from "./habit-today-logic";
+import { bonusMessage, habitItems, jakartaWeekdayIndex } from "./habit-today-logic";
 
 const target = (patch: Record<string, unknown> = {}) => ({
   contentId: 76,
@@ -105,6 +105,31 @@ describe("habitItems", () => {
     const [, material, practice] = habitItems(data({ nextMaterial: null, nextPractice: undefined, nextProgram: null }));
     expect([material!.to, practice!.to]).toEqual(["/classes", "/classes"]);
     expect(material!.hint).toBe("Pilih materi di kelas");
+  });
+});
+
+describe("bonusMessage", () => {
+  const bonus = (patch = {}) => ({ days: 2, needed: 5, todayCounted: false, saveGranted: false, ...patch });
+  const [MON, THU, FRI, SUN] = [0, 3, 4, 6];
+
+  test("names the reward while it is still reachable", () => {
+    for (const [days, weekday] of [
+      [0, MON],
+      [2, FRI],
+      [4, SUN],
+    ] as const)
+      expect(bonusMessage(bonus({ days }), weekday)).toBe("dapat 1 pelindung streak");
+  });
+
+  test("does not promise a bonus that can no longer be reached", () => {
+    // Hari ini sudah tercatat, jadi tinggal Sabtu dan Minggu untuk 3 hari.
+    expect(bonusMessage(bonus({ todayCounted: true }), FRI)).toContain("Senin");
+    expect(bonusMessage(bonus({ days: 0 }), THU)).toContain("Senin");
+  });
+
+  test("tells a granted bonus apart from full saves", () => {
+    expect(bonusMessage(bonus({ days: 6, saveGranted: true }), SUN)).toContain("+1");
+    expect(bonusMessage(bonus({ days: 5 }), SUN)).toContain("sudah penuh");
   });
 });
 

@@ -5,6 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import { authed, premium } from "../../index";
 import { getStartOfDay } from "@habitutor/shared/date";
 import { convertToTiptap } from "../../lib/tiptap";
+import { recordMissionDay } from "../habit/mission-day";
 import { recordStreakActivity } from "../streak/service";
 import {
   countCorrectAnswers,
@@ -215,6 +216,7 @@ const submit = authed
     });
 
     await recordStreakActivity({ userId: context.session.user.id });
+    await recordMissionDay({ sessionUser: context.session.user });
 
     return { message: "Berhasil mengerjakan flashcard hari ini!" };
   });
