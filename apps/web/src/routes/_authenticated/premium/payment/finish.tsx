@@ -5,8 +5,12 @@ import { Container } from "@/components/ui/container";
 import { refreshAuthSession } from "@/lib/auth-session";
 import { client } from "@/utils/orpc";
 import { usePaymentStatus } from "./-hooks/use-payment-status";
+import { createMeta } from "@/lib/seo-utils";
 
 export const Route = createFileRoute("/_authenticated/premium/payment/finish")({
+  head: () => ({
+    meta: createMeta({ title: "Status Pembayaran", description: "Status pembayaran paket Premium.", noIndex: true }),
+  }),
   component: RouteComponent,
   validateSearch: (search: Record<string, unknown>) => ({
     order_id: search.order_id as string | undefined,

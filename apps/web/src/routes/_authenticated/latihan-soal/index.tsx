@@ -5,8 +5,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { orpc } from "@/utils/orpc";
+import { createMeta } from "@/lib/seo-utils";
 
 export const Route = createFileRoute("/_authenticated/latihan-soal/")({
+  head: () => ({ meta: createMeta({ title: "Latihan Soal", description: "Paket latihan soal UTBK.", noIndex: true }) }),
   component: RouteComponent,
 });
 

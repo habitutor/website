@@ -2,8 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import * as m from "motion/react-m";
 import { MotionPulse } from "@/components/motion/motion-components";
 import { FlashcardIntro } from "./-components/flashcard-intro";
+import { createMeta } from "@/lib/seo-utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard/flashcard/intro")({
+  head: () => ({
+    meta: createMeta({ title: "Brain Gym", description: "Latihan harian 5 soal untuk menjaga streak.", noIndex: true }),
+  }),
   component: RouteComponent,
 });
 

@@ -5,8 +5,12 @@ import Loader from "@/components/feedback/loader";
 import { orpc } from "@/utils/orpc";
 import { FlashcardCard } from "./-components/flashcard-card";
 import { FlashcardNotStartedView } from "./-components/flashcard-not-started-view";
+import { createMeta } from "@/lib/seo-utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard/flashcard/")({
+  head: () => ({
+    meta: createMeta({ title: "Brain Gym", description: "Latihan harian 5 soal untuk menjaga streak.", noIndex: true }),
+  }),
   component: RouteComponent,
 });
 
