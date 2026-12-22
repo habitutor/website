@@ -23,7 +23,7 @@ export type HabitItem = {
   label: string;
   /** Keterangan kecil di bawah label, misalnya judul materi yang dituju. */
   hint: string;
-  /** Subtes yang perlu dikejar, alasan misi ini dipilih. Hanya untuk misi yang belum selesai. */
+  /** Kode subtes yang perlu dikejar, alasan misi ini dipilih. Hanya untuk misi yang belum selesai. */
   focus?: string;
   done: boolean;
   to: string;
@@ -53,7 +53,7 @@ export function habitItems(data: HabitData, totalScore = 0): HabitItem[] {
       key: "material",
       label: !data.material && nextMaterial?.review ? "Ulang 1 materi" : "Belajar 1 materi",
       hint: data.material ? DONE_HINT : (nextMaterial?.title ?? "Pilih materi di kelas"),
-      focus: data.material ? undefined : (nextMaterial?.focus ?? undefined),
+      focus: !data.material && nextMaterial?.focus ? nextMaterial.shortName : undefined,
       done: data.material,
       to: nextMaterial ? `${classPath(nextMaterial)}/${nextMaterial.hasVideo ? "video" : "notes"}` : "/classes",
     },
@@ -65,7 +65,7 @@ export function habitItems(data: HabitData, totalScore = 0): HabitItem[] {
         : nextPractice?.review
           ? "Tekan Ulangi di halaman latihan"
           : (nextPractice?.title ?? "Pilih latihan di kelas"),
-      focus: data.practice ? undefined : (nextPractice?.focus ?? undefined),
+      focus: !data.practice && nextPractice?.focus ? nextPractice.shortName : undefined,
       done: data.practice,
       to: nextPractice ? `${classPath(nextPractice)}/latihan-soal` : "/classes",
     },

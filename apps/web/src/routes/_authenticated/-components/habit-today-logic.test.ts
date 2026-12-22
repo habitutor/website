@@ -76,11 +76,11 @@ describe("habitItems", () => {
 
   test("says which weak subtest a mission was picked for, until it is done", () => {
     const focused = {
-      nextMaterial: target({ focus: "Penalaran Umum" }),
-      nextPractice: target({ focus: "Penalaran Matematika" }),
+      nextMaterial: target({ shortName: "PU", focus: "Penalaran Umum" }),
+      nextPractice: target({ shortName: "PM", focus: "Penalaran Matematika" }),
     };
     const items = habitItems(data(focused));
-    expect(items.map((item) => item.focus)).toEqual([undefined, "Penalaran Umum", "Penalaran Matematika", undefined]);
+    expect(items.map((item) => item.focus)).toEqual([undefined, "PU", "PM", undefined]);
     expect(habitItems(data({ ...focused, material: true }))[1]!.focus).toBeUndefined();
     expect(habitItems(data())[1]!.focus).toBeUndefined();
   });
