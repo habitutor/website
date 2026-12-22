@@ -9,6 +9,13 @@ export function getJakartaDayNumber(date: Date): number {
   return Math.floor((date.getTime() + JAKARTA_OFFSET_MS) / DAY_MS);
 }
 
+/** Day number of the Monday that starts the current Jakarta week. */
+export function getJakartaMonday(now: Date): number {
+  const today = getJakartaDayNumber(now);
+  // Jakarta day 0 (1970-01-01) was a Thursday, so Monday-index = (day + 3) % 7
+  return today - ((today + 3) % 7);
+}
+
 export function jakartaDayNumberToDate(dayNumber: number): Date {
   return new Date(dayNumber * DAY_MS - JAKARTA_OFFSET_MS);
 }
@@ -104,6 +111,25 @@ export function applyStreakActivity(state: StreakState, now = new Date()): Strea
   };
 }
 
+/**
+ * Tambah satu Streak Save sebagai bonus. Tidak melewati batas maksimal: kalau sudah penuh, `granted` false.
+ */
+export function grantStreakSave(state: StreakState, now = new Date()): { next: StreakState; granted: boolean } {
+  const { next } = reconcileStreak(state, now);
+  if (next.streakSaves >= MAX_STREAK_SAVES) return { next, granted: false };
+
+  const streakSaves = next.streakSaves + 1;
+  return {
+    granted: true,
+    next: {
+      ...next,
+      streakSaves,
+      // Sama dengan isi ulang mingguan: hitungan mulai dari nol lagi begitu penuh.
+      streakSavesUpdatedAt: streakSaves >= MAX_STREAK_SAVES ? now : next.streakSavesUpdatedAt,
+    },
+  };
+}
+
 export function hasCompletedToday(lastStreakAt: Date | null, now = new Date()): boolean {
   if (!lastStreakAt) return false;
   return getJakartaDayNumber(lastStreakAt) === getJakartaDayNumber(now);
@@ -113,13 +139,8 @@ export function hasCompletedToday(lastStreakAt: Date | null, now = new Date()): 
  * Monday-first activity flags for the current Jakarta week, derived from the
  * streak run (an unbroken streak of N days covers lastStreakAt back N-1 days).
  */
-export function getWeekActivity(
-  state: Pick<StreakState, "streak" | "lastStreakAt">,
-  now = new Date(),
-): boolean[] {
-  const today = getJakartaDayNumber(now);
-  // Jakarta day 0 (1970-01-01) was a Thursday, so Monday-index = (day + 3) % 7
-  const monday = today - ((today + 3) % 7);
+export function getWeekActivity(state: Pick<StreakState, "streak" | "lastStreakAt">, now = new Date()): boolean[] {
+  const monday = getJakartaMonday(now);
   const lastActive = state.lastStreakAt ? getJakartaDayNumber(state.lastStreakAt) : null;
 
   return Array.from({ length: 7 }, (_, i) => {

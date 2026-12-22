@@ -7,6 +7,7 @@ import {
   NotePencilIcon,
   PlayIcon,
   ShieldIcon,
+  StarIcon,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -14,7 +15,14 @@ import { StreakFlame } from "@/components/streak/streak-flame";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
-import { type HabitItem, type HabitKey, habitItems, jakartaWeekdayIndex } from "./habit-today-logic";
+import {
+  bonusMessage,
+  type HabitItem,
+  type HabitKey,
+  habitItems,
+  jakartaWeekdayIndex,
+  type WeeklyBonus,
+} from "./habit-today-logic";
 import { habitTodayOptions } from "./habit-today-query";
 import { Accent, SectionCard } from "./section-card";
 
@@ -53,7 +61,7 @@ export function HabitToday() {
   return (
     <SectionCard title={TITLE}>
       <div className="min-w-0 overflow-hidden rounded-sr-lg border border-sr-line bg-white shadow-sr-1">
-        {streak.data && <StreakBand {...streak.data} />}
+        {streak.data && <StreakBand {...streak.data} bonus={habit.data.bonus} />}
         <div className="flex flex-col gap-5 p-4 md:p-6">
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-3">
@@ -184,12 +192,14 @@ function StreakBand({
   maxSaves,
   completedToday,
   weekDays,
+  bonus,
 }: {
   streak: number;
   saves: number;
   maxSaves: number;
   completedToday: boolean;
   weekDays: boolean[];
+  bonus?: WeeklyBonus | null;
 }) {
   const todayIndex = jakartaWeekdayIndex(new Date());
 
@@ -205,8 +215,8 @@ function StreakBand({
         </div>
         <div
           role="img"
-          aria-label={`${saves} dari ${maxSaves} penyelamat streak`}
-          title={`${saves} dari ${maxSaves} penyelamat streak`}
+          aria-label={`${saves} dari ${maxSaves} pelindung streak`}
+          title={`${saves} dari ${maxSaves} pelindung streak`}
           className="flex shrink-0 gap-0.5"
         >
           {Array.from({ length: maxSaves }, (_, index) => (
@@ -219,27 +229,55 @@ function StreakBand({
         </div>
       </div>
 
-      <ol className="grid grid-cols-7 gap-1 lg:w-96" aria-label="Streak minggu ini">
-        {WEEKDAYS.map((day, index) => {
-          const lit = weekDays[index] ?? false;
-          const isToday = index === todayIndex;
-          return (
-            <li key={day} className="flex flex-col items-center gap-1">
-              <span className={cn("text-xs font-bold", isToday ? "text-sr-sun-400" : "text-white/75")}>{day}</span>
-              <span
-                className={cn(
-                  "flex size-7 items-center justify-center rounded-full",
-                  lit ? "bg-sr-sun-500 text-sr-ink" : "bg-white/15",
-                  isToday && "ring-2 ring-white",
-                )}
-              >
-                {lit && <CheckIcon weight="bold" className="size-4" />}
-                <span className="sr-only">{lit ? "aktif" : "belum"}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      <div className="space-y-2.5 lg:w-96">
+        <ol className="grid grid-cols-7 gap-1" aria-label="Streak minggu ini">
+          {WEEKDAYS.map((day, index) => {
+            // Hari dengan semua misi tuntas naik level dari centang menjadi bintang.
+            const star = bonus?.weekDays?.[index] ?? false;
+            const lit = star || (weekDays[index] ?? false);
+            const isToday = index === todayIndex;
+            return (
+              <li key={day} className="flex flex-col items-center gap-1">
+                <span className={cn("text-xs font-bold", isToday ? "text-sr-sun-400" : "text-white/75")}>{day}</span>
+                <span
+                  className={cn(
+                    "flex size-7 items-center justify-center rounded-full",
+                    lit ? "bg-sr-sun-500 text-sr-ink" : "bg-white/15",
+                    star && "shadow-[0_0_0_3px_rgb(255_214_95/0.35)]",
+                    isToday && "ring-2 ring-white",
+                  )}
+                >
+                  {star ? (
+                    <StarIcon weight="fill" className="size-4" />
+                  ) : (
+                    lit && <CheckIcon weight="bold" className="size-4" />
+                  )}
+                  <span className="sr-only">{star ? "semua misi tuntas" : lit ? "aktif" : "belum"}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        {bonus && <WeeklyMissionLine bonus={bonus} />}
+      </div>
     </div>
+  );
+}
+
+/** Penjelas bintang di baris streak sekaligus progres menuju pelindung streak mingguan. */
+function WeeklyMissionLine({ bonus }: { bonus: WeeklyBonus }) {
+  const filled = Math.min(bonus.days, bonus.needed);
+
+  return (
+    <p className="flex items-start gap-1.5 text-xs leading-snug text-white/80">
+      <StarIcon weight="fill" aria-hidden className="mt-px size-3.5 shrink-0 text-sr-sun-400" />
+      <span>
+        Semua misi tuntas{" "}
+        <span className="font-extrabold text-white tabular-nums">
+          {filled}/{bonus.needed} hari
+        </span>{" "}
+        · {bonusMessage(bonus, jakartaWeekdayIndex(new Date()))}
+      </span>
+    </p>
   );
 }

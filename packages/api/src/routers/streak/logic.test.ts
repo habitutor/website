@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { applyStreakActivity, getJakartaDayNumber, MAX_STREAK_SAVES, reconcileStreak, type StreakState } from "./logic";
+import {
+  applyStreakActivity,
+  getJakartaDayNumber,
+  grantStreakSave,
+  MAX_STREAK_SAVES,
+  reconcileStreak,
+  type StreakState,
+} from "./logic";
 
 // 2026-03-10 12:00 Jakarta time (UTC+7)
 const NOW = new Date("2026-03-10T05:00:00.000Z");
@@ -130,5 +137,24 @@ describe("reconcileStreak", () => {
     expect(result.next.streakSaves).toBe(1);
     // Anchor advanced by exactly 7 days, keeping 3 days of progress toward the next save
     expect(result.next.streakSavesUpdatedAt?.getTime()).toBe(daysAgo(3).getTime());
+  });
+});
+
+describe("grantStreakSave", () => {
+  test("adds one save and keeps the weekly refill timer running", () => {
+    const timer = daysAgo(2);
+    const { next, granted } = grantStreakSave(state({ streakSaves: 1, streakSavesUpdatedAt: timer }), NOW);
+    expect([granted, next.streakSaves, next.streakSavesUpdatedAt]).toEqual([true, 2, timer]);
+  });
+
+  test("never goes past the maximum", () => {
+    const { next, granted } = grantStreakSave(state({ streakSaves: MAX_STREAK_SAVES }), NOW);
+    expect([granted, next.streakSaves]).toEqual([false, MAX_STREAK_SAVES]);
+  });
+
+  test("charges missed days before adding the bonus", () => {
+    // Kemarin terlewat: 3 save jadi 2, lalu bonus mengembalikannya ke 3 tanpa memutus streak.
+    const { next, granted } = grantStreakSave(state({ lastStreakAt: daysAgo(2) }), NOW);
+    expect([granted, next.streakSaves, next.streak]).toEqual([true, 3, 5]);
   });
 });

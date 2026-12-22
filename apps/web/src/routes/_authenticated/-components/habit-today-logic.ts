@@ -16,6 +16,18 @@ export type HabitData = Record<HabitKey, boolean> & {
   nextProgram?: HabitTarget | null;
   /** Kode kelas program yang sudah dibuka hari ini. */
   programName?: string | null;
+  /** Kemajuan bonus Streak Save minggu ini. Kosong kalau API-nya belum tayang atau gagal dibaca. */
+  bonus?: WeeklyBonus | null;
+};
+
+export type WeeklyBonus = {
+  days: number;
+  needed: number;
+  /** Hari ini sudah tercatat sebagai hari misi lengkap. */
+  todayCounted: boolean;
+  saveGranted: boolean;
+  /** Senin sampai Minggu: semua misi hari itu tuntas. Kosong dari server versi lama. */
+  weekDays?: boolean[];
 };
 
 export type HabitItem = {
@@ -91,6 +103,16 @@ export function habitItems(data: HabitData, totalScore = 0): HabitItem[] {
   }
 
   return items;
+}
+
+/** Lanjutan kalimat "Semua misi tuntas X/5 hari ·" di baris streak. `weekday` mengikuti `jakartaWeekdayIndex`. */
+export function bonusMessage({ days, needed, todayCounted, saveGranted }: WeeklyBonus, weekday: number) {
+  if (saveGranted) return "pelindung streak +1";
+  if (days >= needed) return "pelindung streak sudah penuh";
+
+  const daysLeft = 7 - weekday - (todayCounted ? 1 : 0);
+  if (needed - days > daysLeft) return "minggu ini terlewat, mulai lagi Senin";
+  return "dapat 1 pelindung streak";
 }
 
 /** Posisi hari ini di `weekDays` (Senin = 0), dihitung menurut tanggal Jakarta (UTC+7). */

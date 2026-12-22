@@ -10,7 +10,7 @@ const HABITS: { icon: Icon; title: string; detail: string; tint: string }[] = [
   {
     icon: FireIcon,
     title: "Streak harian",
-    detail: "Naik sekali sehari. Kelewat sehari, ada penyelamat streak.",
+    detail: "Naik sekali sehari. Ada pelindung streak untuk hari kamu berhalangan.",
     tint: "bg-sr-orange-100 text-sr-orange-700",
   },
   {

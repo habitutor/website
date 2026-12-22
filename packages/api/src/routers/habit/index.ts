@@ -1,66 +1,51 @@
 import { db } from "@habitutor/db";
-import { contentPracticeAnswer } from "@habitutor/db/schema/content-practice-answer";
-import { userFlashcardAttempt } from "@habitutor/db/schema/flashcard";
-import { isAdminRole } from "@habitutor/shared/auth-domain";
 import { logger } from "@habitutor/shared/logger";
-import { and, eq, gte, isNull } from "drizzle-orm";
 import { authed } from "../../index";
 import { programForDay, startOfJakartaDay } from "./day";
-import { findNextMaterial, findNextPractice, findNextProgram, findStudiedToday } from "./next";
+import { getDoneToday, getWeeklyBonus, hasFullContentAccess, saveMissionDay } from "./mission-day";
+import { findNextMaterial, findNextPractice, findNextProgram } from "./next";
 import { findWeakSubtests } from "./weak-subtests";
 
-/**
- * Status misi habit harian siswa (Brain Gym, materi, latihan kelas, program) dan tujuan berikutnya.
- * GET /habit/today
- */
-const today = authed.route({ path: "/habit/today", method: "GET", tags: ["Habit"] }).handler(async ({ context }) => {
-  const { id: userId, isPremium, role } = context.session.user;
-  const start = startOfJakartaDay(new Date());
-  const hasFullAccess = Boolean(isPremium) || isAdminRole(role ?? "user");
-  // Saran dari try out hanya tambahan. Kalau gagal dibaca, misi tetap tampil dengan urutan biasa.
-  const weakSubtests = await findWeakSubtests(db, userId).catch((error) => {
-    logger.error("Failed to read weakest subtests for habit missions", {
+/** Saran try out dan bonus hanya tambahan. Kalau gagal dibaca, misi tetap tampil tanpa bagian itu. */
+async function optional<T, F>(label: string, userId: string, fallback: F, run: () => Promise<T>): Promise<T | F> {
+  try {
+    return await run();
+  } catch (error) {
+    logger.error(`Failed to load ${label} for habit missions`, {
       userId,
       errorMessage: error instanceof Error ? error.message : String(error),
     });
-    return [];
-  });
+    return fallback;
+  }
+}
 
-  // Brain Gym dibaca dari percobaan yang dikirim, bukan penanda harian di user yang batas harinya UTC.
-  const [brainGym, studied, practice, nextMaterial, nextPractice, nextProgram] = await Promise.all([
-    db
-      .select({ id: userFlashcardAttempt.id })
-      .from(userFlashcardAttempt)
-      .where(and(eq(userFlashcardAttempt.userId, userId), gte(userFlashcardAttempt.submittedAt, start)))
-      .limit(1),
-    findStudiedToday(db, userId, start),
-    db
-      .select({ questionId: contentPracticeAnswer.questionId })
-      .from(contentPracticeAnswer)
-      // Hanya percobaan yang masih berjalan, supaya memakai index parsial (user, materi, soal).
-      .where(
-        and(
-          eq(contentPracticeAnswer.userId, userId),
-          isNull(contentPracticeAnswer.archivedAt),
-          gte(contentPracticeAnswer.answeredAt, start),
-        ),
-      )
-      .limit(1),
+/**
+ * Status misi habit harian siswa (Brain Gym, materi, latihan kelas, program), tujuan berikutnya,
+ * dan kemajuan bonus Streak Save minggu ini.
+ * GET /habit/today
+ */
+const today = authed.route({ path: "/habit/today", method: "GET", tags: ["Habit"] }).handler(async ({ context }) => {
+  const userId = context.session.user.id;
+  const now = new Date();
+  const hasFullAccess = hasFullContentAccess(context.session.user);
+  const weakSubtests = await optional("weakest subtests", userId, [], () => findWeakSubtests(db, userId));
+
+  const [{ programName, ...done }, nextMaterial, nextPractice, nextProgram] = await Promise.all([
+    getDoneToday(db, userId, startOfJakartaDay(now)),
     findNextMaterial(db, userId, hasFullAccess, weakSubtests),
     findNextPractice(db, userId, hasFullAccess, weakSubtests),
-    findNextProgram(db, userId, hasFullAccess, programForDay(new Date())),
+    findNextProgram(db, userId, hasFullAccess, programForDay(now)),
   ]);
+  const program = programName !== null;
 
-  return {
-    brainGym: brainGym.length > 0,
-    material: studied.material,
-    program: studied.programName !== null,
-    programName: studied.programName,
-    practice: practice.length > 0,
-    nextMaterial,
-    nextPractice,
-    nextProgram,
-  };
+  const bonus = await optional("weekly bonus", userId, null, async () => {
+    if (done.brainGym && done.material && done.practice && (program || !nextProgram)) {
+      await saveMissionDay(db, userId, now);
+    }
+    return getWeeklyBonus(db, userId, now);
+  });
+
+  return { ...done, program, programName, nextMaterial, nextPractice, nextProgram, bonus };
 });
 
 export const habitRouter = { today };

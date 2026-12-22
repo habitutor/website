@@ -112,8 +112,8 @@ function StreakSaves({ saves, maxSaves }: { saves: number; maxSaves: number }) {
             <ShieldCheckIcon weight="fill" className="size-5" />
           </span>
           <div className="min-w-0 text-left">
-            <p className="text-sm font-extrabold text-sr-ink">Streak Saves</p>
-            <p className="hidden text-xs text-sr-muted sm:block">Penjaga streak kalau kamu kelewat sehari</p>
+            <p className="text-sm font-extrabold text-sr-ink">Pelindung streak</p>
+            <p className="text-xs text-sr-muted">Penjaga streak saat kamu berhalangan</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
@@ -126,7 +126,8 @@ function StreakSaves({ saves, maxSaves }: { saves: number; maxSaves: number }) {
         </div>
       </div>
       <p className="mt-2 text-[11px] leading-relaxed text-sr-ink-2 sm:text-xs">
-        Kelewat satu hari? Tenang, 1 Save otomatis dipakai. Save baru muncul tiap 7 hari (maksimal {maxSaves}).
+        Terpakai otomatis kalau kamu berhalangan sehari. Dapat 1 tiap 7 hari, atau dari hadiah misi mingguan. Maksimal{" "}
+        {maxSaves}.
       </p>
     </div>
   );

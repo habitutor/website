@@ -9,6 +9,7 @@ import * as community from "./schema/community";
 import * as contentPracticeAnswer from "./schema/content-practice-answer";
 import * as dashboard from "./schema/dashboard";
 import * as flashcard from "./schema/flashcard";
+import * as habitMissionDay from "./schema/habit-mission-day";
 import * as notification from "./schema/notification";
 import * as practice from "./schema/practice-pack";
 import * as question from "./schema/question";
@@ -33,6 +34,7 @@ const schema = {
   ...recording,
   ...flashcard,
   ...freemium,
+  ...habitMissionDay,
   ...dashboard,
   ...affiliate,
   ...referral,
