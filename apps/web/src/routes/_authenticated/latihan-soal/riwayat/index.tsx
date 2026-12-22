@@ -4,6 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { orpc } from "@/utils/orpc";
+import { createMeta } from "@/lib/seo-utils";
 
 type AttemptStatus = "finished" | "ongoing" | "not_started" | (string & {});
 
@@ -34,6 +35,13 @@ export function getAttemptStatusClassName(status: AttemptStatus) {
 }
 
 export const Route = createFileRoute("/_authenticated/latihan-soal/riwayat/")({
+  head: () => ({
+    meta: createMeta({
+      title: "Riwayat Latihan",
+      description: "Paket latihan yang sudah kamu kerjakan.",
+      noIndex: true,
+    }),
+  }),
   component: RouteComponent,
 });
 

@@ -3,8 +3,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { usePaymentStatus } from "./-hooks/use-payment-status";
+import { createMeta } from "@/lib/seo-utils";
 
 export const Route = createFileRoute("/_authenticated/premium/payment/unfinish")({
+  head: () => ({
+    meta: createMeta({
+      title: "Pembayaran Belum Selesai",
+      description: "Pembayaran paket Premium belum selesai.",
+      noIndex: true,
+    }),
+  }),
   component: RouteComponent,
   validateSearch: (search: Record<string, unknown>) => ({
     order_id: search.order_id as string | undefined,

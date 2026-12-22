@@ -6,8 +6,16 @@ import { STYLES } from "./-components/flashcard-result-animations";
 import { FlashcardResultBottomBar } from "./-components/flashcard-result-bottom-bar";
 import { LeaderboardSection } from "./-components/flashcard-result-leaderboard";
 import { ResultsSection } from "./-components/flashcard-result-answers";
+import { createMeta } from "@/lib/seo-utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard/flashcard/result")({
+  head: () => ({
+    meta: createMeta({
+      title: "Hasil Brain Gym",
+      description: "Skor dan peringkat Brain Gym hari ini.",
+      noIndex: true,
+    }),
+  }),
   component: RouteComponent,
 });
 

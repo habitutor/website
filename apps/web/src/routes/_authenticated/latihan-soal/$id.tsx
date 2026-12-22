@@ -9,8 +9,12 @@ import { Container } from "@/components/ui/container";
 import { Label } from "@/components/ui/label";
 import { useDebouncedMutation } from "@/hooks/timing/use-debounced-mutation";
 import { orpc, queryClient } from "@/utils/orpc";
+import { createMeta } from "@/lib/seo-utils";
 
 export const Route = createFileRoute("/_authenticated/latihan-soal/$id")({
+  head: () => ({
+    meta: createMeta({ title: "Latihan Soal", description: "Kerjakan paket latihan soal UTBK.", noIndex: true }),
+  }),
   params: {
     parse: (rawParams) => {
       const id = Number(rawParams.id);

@@ -3,6 +3,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Container } from "@/components/ui/container";
 import { orpc } from "@/utils/orpc";
 import { PracticeHistoryDetailView } from "./$id-detail-view";
+import { createMeta } from "@/lib/seo-utils";
 
 export function parsePracticeHistoryParams(rawParams: { id: string }) {
   return { id: Number(rawParams.id) };
@@ -13,6 +14,13 @@ export function isInvalidPracticeHistoryId(id: number) {
 }
 
 export const Route = createFileRoute("/_authenticated/latihan-soal/riwayat/$id")({
+  head: () => ({
+    meta: createMeta({
+      title: "Pembahasan Latihan",
+      description: "Jawaban dan pembahasan paket latihan.",
+      noIndex: true,
+    }),
+  }),
   params: {
     parse: parsePracticeHistoryParams,
   },
