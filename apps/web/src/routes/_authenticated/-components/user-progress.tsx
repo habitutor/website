@@ -1,4 +1,4 @@
-import { ArrowRightIcon, LockSimpleIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, LockSimpleIcon, PlayIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
@@ -6,7 +6,7 @@ import { CountUp } from "@/routes/-home/motion-bits";
 import { cn } from "@/lib/utils";
 import { orpc } from "@/utils/orpc";
 import { useMastered } from "@/routes/_authenticated/buku-soal-salah/-components/use-mastered";
-import { isMastered } from "@/routes/_authenticated/buku-soal-salah/-components/wrong-logic";
+import { dashboardAction, isMastered } from "@/routes/_authenticated/buku-soal-salah/-components/wrong-logic";
 import { habitTodayOptions } from "./habit-today-query";
 import { Accent, SectionCard } from "./section-card";
 
@@ -45,9 +45,11 @@ export const UserProgress = () => {
  * Satu kerangka untuk semua kartu progres, supaya ukuran dan posisi maskot seragam.
  * Di HP kartunya berbentuk baris (maskot kiri, tombol bulat kanan) agar teks tidak terpotong;
  * mulai layar sm kartunya kembali jadi ubin dengan maskot di pojok kanan bawah.
+ * Dengan `shortcut`, kartu tetap menuju `to` dan tombolnya menjadi tautan kedua (tautan tidak boleh bersarang).
  */
 const ProgressCard = ({
   to,
+  shortcut,
   className,
   label,
   labelClassName = "text-white/95",
@@ -60,6 +62,8 @@ const ProgressCard = ({
   tilt,
 }: {
   to: "/classes" | "/buku-soal-salah" | "/tryout" | "/dashboard/flashcard" | "/dashboard/flashcard/result";
+  /** Tombol dengan tujuan sendiri, menggantikan tombol bawaan. */
+  shortcut?: ReactNode;
   className: string;
   label: string;
   labelClassName?: string;
@@ -71,38 +75,57 @@ const ProgressCard = ({
   /** Gambar dengan ruang kosong (mis. gelembung pikiran) perlu sedikit lebih besar agar tupainya setara. */
   mascotSize?: string;
   tilt: string;
-}) => (
-  <Link
-    to={to}
-    className={cn(
-      "group relative flex sr-lift items-center gap-3 overflow-hidden rounded-sr-lg py-2 pr-4 pl-2 sm:min-h-48 sm:flex-col sm:items-start sm:gap-0 sm:p-4 md:p-5",
-      className,
-    )}
-  >
-    <img
-      src={mascot}
-      alt=""
-      className={cn(
-        "pointer-events-none shrink-0 object-contain object-bottom transition-transform duration-500 ease-sr-spring motion-safe:group-hover:scale-110 sm:absolute sm:right-2 sm:bottom-0 sm:w-auto sm:origin-bottom",
-        mascotSize,
-        tilt,
-      )}
-    />
-    <div className="relative min-w-0 flex-1 sm:flex-none">
-      <p className={cn("text-sm font-semibold [overflow-wrap:normal]", labelClassName)}>{label}</p>
-      <div className="mt-0.5 sm:mt-1">{value}</div>
-    </div>
-    <span
-      className={cn(
-        "relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors sm:mt-auto sm:size-auto sm:gap-1 sm:px-3 sm:py-1.5",
-        actionClassName,
-      )}
-    >
-      <span className="hidden sm:inline">{action}</span>
-      {actionIcon}
-    </span>
-  </Link>
-);
+}) => {
+  const frame = cn(
+    "group relative flex sr-lift items-center gap-3 overflow-hidden rounded-sr-lg py-2 pr-4 pl-2 sm:min-h-48 sm:flex-col sm:items-start sm:gap-0 sm:p-4 md:p-5",
+    className,
+  );
+  const body = (
+    <>
+      <img
+        src={mascot}
+        alt=""
+        className={cn(
+          "pointer-events-none shrink-0 object-contain object-bottom transition-transform duration-500 ease-sr-spring motion-safe:group-hover:scale-110 sm:absolute sm:right-2 sm:bottom-0 sm:w-auto sm:origin-bottom",
+          mascotSize,
+          tilt,
+        )}
+      />
+      <div className="pointer-events-none relative min-w-0 flex-1 sm:flex-none">
+        <p className={cn("text-sm font-semibold [overflow-wrap:normal]", labelClassName)}>{label}</p>
+        <div className="mt-0.5 sm:mt-1">{value}</div>
+      </div>
+    </>
+  );
+
+  if (shortcut)
+    return (
+      <div className={frame}>
+        <Link
+          to={to}
+          aria-label={label}
+          className="absolute inset-0 rounded-sr-lg outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+        />
+        {body}
+        {shortcut}
+      </div>
+    );
+
+  return (
+    <Link to={to} className={frame}>
+      {body}
+      <span
+        className={cn(
+          "relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors sm:mt-auto sm:size-auto sm:gap-1 sm:px-3 sm:py-1.5",
+          actionClassName,
+        )}
+      >
+        <span className="hidden sm:inline">{action}</span>
+        {actionIcon}
+      </span>
+    </Link>
+  );
+};
 
 const arrow = <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-0.5" />;
 const bigNumber = "text-3xl leading-none font-extrabold tabular-nums sm:text-4xl md:text-5xl";
@@ -131,10 +154,25 @@ const Material = () => {
 const WrongAnswers = ({ items, locked }: { items: { key: string; answeredAt: Date | string }[]; locked: boolean }) => {
   const { mastered } = useMastered();
   const open = items.filter((item) => !isMastered(item, mastered)).length;
+  const { label, start } = dashboardAction({ open, locked });
 
   return (
     <ProgressCard
       to="/buku-soal-salah"
+      shortcut={
+        start ? (
+          <Link
+            to="/buku-soal-salah"
+            search={{ latihan: true }}
+            className="relative z-10 flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-extrabold text-sr-orange-700 shadow-sr-1 transition-transform outline-none hover:scale-105 focus-visible:ring-4 focus-visible:ring-white/60 active:scale-95 motion-reduce:transition-none sm:mt-auto"
+          >
+            <PlayIcon weight="fill" className="size-4" />
+            {/* Di HP sempit judul kartu butuh ruang, jadi tombolnya cukup "5 soal". */}
+            <span className="min-[380px]:hidden">{label.replace(/^Latihan /, "")}</span>
+            <span className="hidden min-[380px]:inline">{label}</span>
+          </Link>
+        ) : undefined
+      }
       className="bg-linear-to-br from-sr-orange-500 to-sr-orange-700 text-white shadow-sr-2"
       label="Buku Soal Salahku"
       value={
@@ -142,7 +180,7 @@ const WrongAnswers = ({ items, locked }: { items: { key: string; answeredAt: Dat
           <CountUp to={open} /> <span className="text-base font-bold sm:text-lg">soal</span>
         </p>
       }
-      action={locked ? "Premium" : "Ulangi"}
+      action={label}
       actionIcon={locked ? <LockSimpleIcon weight="fill" className="size-4" /> : arrow}
       actionClassName="bg-white/20 text-white ring-1 ring-white/25 group-hover:bg-white/30"
       mascot="/avatar/subtest/pu.webp"

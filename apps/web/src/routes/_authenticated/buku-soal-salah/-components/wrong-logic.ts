@@ -64,6 +64,40 @@ export function parseMastered(raw: string | null): Mastered {
   }
 }
 
+/** Satu set latihan, kira-kira 5 menit. Setelah tiap set siswa bisa berhenti atau lanjut. */
+export const SET_SIZE = 5;
+
+export const TRIED_KEY = "buku-soal-salah:dicoba-hari-ini:v1";
+
+/** Tanggal hari ini di Jakarta (YYYY-MM-DD), dasar catatan "sudah dicoba hari ini". */
+export const jakartaDay = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+
+/** Soal yang hari ini sudah dicoba tapi masih salah. Catatan dari hari lain dianggap kosong. */
+export function parseTried(raw: string | null, today: string): Set<string> {
+  try {
+    const value = JSON.parse(raw ?? "null") as { day?: unknown; keys?: unknown } | null;
+    if (value?.day !== today || !Array.isArray(value.keys)) return new Set();
+    return new Set(value.keys.filter((key): key is string => typeof key === "string"));
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Soal yang hari ini sudah dicoba dan masih salah dipindah ke belakang, supaya siswa yang berhenti lalu
+ * mulai lagi tidak terus bertemu set sulit yang sama. Besoknya soal itu kembali ke urutan semula.
+ */
+export function practiceOrder(keys: string[], tried: ReadonlySet<string>) {
+  return [...keys.filter((key) => !tried.has(key)), ...keys.filter((key) => tried.has(key))];
+}
+
+/** Tombol kartu Buku Soal Salahku di dashboard. `start` berarti langsung membuka latihan. */
+export function dashboardAction({ open, locked }: { open: number; locked: boolean }) {
+  if (locked) return { label: "Premium", start: false };
+  if (open === 0) return { label: "Lihat", start: false };
+  return { label: `Latihan ${Math.min(open, SET_SIZE)} soal`, start: true };
+}
+
 export type Rich = { doc: unknown } | { text: string };
 type Node = { text?: string; content?: Node[] };
 
