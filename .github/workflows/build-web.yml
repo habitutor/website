@@ -33,9 +33,17 @@ jobs:
     needs: check-types
     runs-on: ubuntu-latest
     steps:
-      # The web app is built from source by Coolify; this only triggers the deployment.
-      # COOLIFY_WEBHOOK_WEB (web app's own deploy webhook) takes precedence when set,
-      # otherwise falls back to the shared COOLIFY_WEBHOOK used by the server workflow.
+      # habitutor.id is served by Vercel, which deploys on its own when main changes.
+      # This step only runs if the web app ever gets its own Coolify deploy webhook.
+      # Never fall back to COOLIFY_WEBHOOK: that is the API app, and triggering it here
+      # raced the server image build and could redeploy the API with an old image.
       - name: Deploy to Coolify
+        env:
+          WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK_WEB }}
+          TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
-          curl --fail-with-body --request POST '${{ secrets.COOLIFY_WEBHOOK_WEB || secrets.COOLIFY_WEBHOOK }}' --header 'Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}'
+          if [ -z "$WEBHOOK" ]; then
+            echo "COOLIFY_WEBHOOK_WEB is not set; the web app is deployed by Vercel. Skipping."
+            exit 0
+          fi
+          curl --fail-with-body --request POST "$WEBHOOK" --header "Authorization: Bearer $TOKEN"
