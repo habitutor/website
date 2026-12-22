@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cocokkanKelas } from "@/lib/subtes-kelas";
+import { cocokkanKelas } from "@habitutor/shared/subtes-kelas";
 import { cn } from "@/lib/utils";
 import { type client, orpc } from "@/utils/orpc";
 

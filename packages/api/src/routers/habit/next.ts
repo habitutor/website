@@ -7,14 +7,26 @@ export type HabitTarget = {
   shortName: string;
   /** True kalau semua yang bisa diakses sudah selesai, jadi yang ini untuk diulang. */
   review: boolean;
+  /** Nama subtes kalau target ini dipilih karena termasuk subtes terlemah di try out terakhir. */
+  focus: string | null;
 };
 
-type Row = { contentId: number; title: string; shortName: string; hasVideo?: boolean; review: boolean };
+type Row = {
+  contentId: number;
+  title: string;
+  shortName: string;
+  hasVideo?: boolean;
+  review: boolean;
+  focus?: string | null;
+};
 
 function firstRow(result: unknown) {
   const rows = Array.isArray(result) ? result : (result as { rows?: unknown[] }).rows;
   return (rows?.[0] ?? null) as Row | null;
 }
+
+/** Yang ditawarkan untuk diulang dipilih karena paling lama tidak disentuh, bukan karena subtesnya lemah. */
+const focusOf = (row: Row) => (row.review ? null : (row.focus ?? null));
 
 /** Materi program habit (Reading Habits, Mabok Vocab, Anti Burnout), dihitung sebagai misi tersendiri. */
 const isProgram = sql`(
@@ -33,16 +45,31 @@ const lastSubtest = (userId: string) => sql`(
 /** Siswa gratis hanya bisa membuka materi pertama tiap kategori, sama dengan canAccessContent. */
 const accessible = (hasFullAccess: boolean) => (hasFullAccess ? sql`true` : sql`c."order" = 1`);
 
+/** Urutan kelas di daftar subtes terlemah (0 = paling lemah), atau null kalau bukan subtes lemah. */
+function weakRank(weakSubtests: readonly string[]) {
+  if (weakSubtests.length === 0) return sql`null::int`;
+  const cases = weakSubtests.map((code, rank) => sql`when ${code.toLowerCase()} then ${sql.raw(String(rank))}`);
+  return sql`case lower(s.short_name) ${sql.join(cases, sql` `)} end`;
+}
+
 /**
- * Materi berikutnya yang belum dipelajari, mulai dari subtes yang terakhir dibuka.
+ * Materi berikutnya yang belum dipelajari, mulai dari subtes terlemah di try out terakhir,
+ * lalu subtes yang terakhir dibuka.
  * Kalau sudah habis, yang paling lama tidak disentuh ditawarkan untuk diulang.
  */
-export async function findNextMaterial(db: DrizzleDatabase, userId: string, hasFullAccess: boolean) {
+export async function findNextMaterial(
+  db: DrizzleDatabase,
+  userId: string,
+  hasFullAccess: boolean,
+  weakSubtests: readonly string[] = [],
+) {
+  const rank = weakRank(weakSubtests);
   const row = firstRow(
     await db.execute(sql`
 			select c.id as "contentId", c.title, s.short_name as "shortName",
 				vm.id is not null as "hasVideo",
-				coalesce(p.video_completed or p.note_completed, false) as "review"
+				coalesce(p.video_completed or p.note_completed, false) as "review",
+				case when ${rank} is not null then s.name end as "focus"
 			from content_item c
 			join subtest s on s.id = c.subtest_id
 			left join video_material vm on vm.content_item_id = c.id
@@ -51,6 +78,7 @@ export async function findNextMaterial(db: DrizzleDatabase, userId: string, hasF
 			where (vm.id is not null or nm.id is not null) and ${accessible(hasFullAccess)} and not ${isProgram}
 			order by "review",
 				case when coalesce(p.video_completed or p.note_completed, false) then p.updated_at end,
+				${rank},
 				(s.id is not distinct from ${lastSubtest(userId)}) desc,
 				s."order", c.type, c."order"
 			limit 1
@@ -63,18 +91,27 @@ export async function findNextMaterial(db: DrizzleDatabase, userId: string, hasF
     shortName: row.shortName,
     hasVideo: Boolean(row.hasVideo),
     review: Boolean(row.review),
+    focus: focusOf(row),
   };
 }
 
 /**
- * Latihan berikutnya yang belum selesai: yang setengah jalan dulu, lalu materi yang sudah dipelajari.
+ * Latihan berikutnya yang belum selesai: yang setengah jalan dulu, lalu subtes terlemah,
+ * lalu materi yang sudah dipelajari.
  * Kalau semua selesai, yang paling lama dikerjakan ditawarkan untuk diulang.
  */
-export async function findNextPractice(db: DrizzleDatabase, userId: string, hasFullAccess: boolean) {
+export async function findNextPractice(
+  db: DrizzleDatabase,
+  userId: string,
+  hasFullAccess: boolean,
+  weakSubtests: readonly string[] = [],
+) {
+  const rank = weakRank(weakSubtests);
   const row = firstRow(
     await db.execute(sql`
 			select c.id as "contentId", c.title, s.short_name as "shortName",
-				count(a.question_id) >= count(*) as "review"
+				count(a.question_id) >= count(*) as "review",
+				case when ${rank} is not null then s.name end as "focus"
 			from content_item c
 			join subtest s on s.id = c.subtest_id
 			join content_practice_questions q on q.content_item_id = c.id
@@ -86,6 +123,7 @@ export async function findNextPractice(db: DrizzleDatabase, userId: string, hasF
 			order by "review",
 				case when count(a.question_id) >= count(*) then max(a.answered_at) end,
 				(count(a.question_id) > 0) desc,
+				${rank},
 				coalesce(p.video_completed or p.note_completed, false) desc,
 				(s.id is not distinct from ${lastSubtest(userId)}) desc,
 				s."order", c.type, c."order"
@@ -93,7 +131,13 @@ export async function findNextPractice(db: DrizzleDatabase, userId: string, hasF
 		`),
   );
   if (!row) return null;
-  return { contentId: Number(row.contentId), title: row.title, shortName: row.shortName, review: Boolean(row.review) };
+  return {
+    contentId: Number(row.contentId),
+    title: row.title,
+    shortName: row.shortName,
+    review: Boolean(row.review),
+    focus: focusOf(row),
+  };
 }
 
 /** Apakah hari ini sudah membuka materi biasa, dan kode kelas program yang terakhir dibuka hari ini. */
