@@ -109,6 +109,16 @@ describe("peringkat di halaman hasil - integration", () => {
     expect((await adminTryoutRepo.getResult({ sesiId: D_KOSONG })).peringkat).toBe(0);
   });
 
+  test("jumlah peserta di daftar admin sama dengan yang dilihat siswa", async () => {
+    const { items } = await adminTryoutRepo.listTryouts({ search: "TO Peringkat" });
+    const item = items.find((row) => row.id === TO)!;
+    const siswa = await tryoutRepo.getResult({ userId: B, sesiId: B_SATU });
+
+    expect(item.peserta).toBe(siswa.posisi!.jumlahPeserta);
+    // A, B, C, dan D pernah membuka, termasuk yang belum selesai atau tidak menjawab apa pun.
+    expect(item.sempatMulai).toBe(4);
+  });
+
   test("try out yang masih berjalan tidak ikut dihitung", async () => {
     const hasil = await tryoutRepo.getResult({ userId: B, sesiId: B_SATU });
 

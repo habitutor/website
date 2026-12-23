@@ -29,6 +29,34 @@ async function assertTryoutNotTaken(db: DrizzleDatabase, tryoutId: string, aksi:
   }
 }
 
+/**
+ * Jumlah siswa per try out, satu query untuk banyak try out.
+ * - peserta: aturan yang sama dengan "Peringkat X dari Y peserta" di halaman hasil siswa, yaitu
+ *   sesi sudah berakhir dan minimal satu soal dijawab. Satu siswa dihitung sekali.
+ * - sempatMulai: siapa pun yang pernah membuka, termasuk yang belum selesai atau tidak menjawab.
+ */
+async function countPeserta(db: DrizzleDatabase, tryoutIds: string[]) {
+  if (!tryoutIds.length) return new Map<string, { peserta: number; sempatMulai: number }>();
+  const rows = await db
+    .select({
+      tryoutId: tryoutSesi.tryoutId,
+      // Nama tabel ditulis lengkap: di dalam sql`` Drizzle menulis kolom tanpa nama tabel, dan "id" jadi ambigu.
+      peserta: sql<number>`count(distinct "tryout_sesi"."user_id") filter (
+        where "tryout_sesi"."status" in ('selesai', 'expired')
+        and exists (
+          select 1 from "tryout_sesi_subtes"
+          join "tryout_sesi_soal" on "tryout_sesi_soal"."sesi_subtes_id" = "tryout_sesi_subtes"."id"
+          where "tryout_sesi_subtes"."sesi_id" = "tryout_sesi"."id" and "tryout_sesi_soal"."is_dijawab"
+        )
+      )`.mapWith(Number),
+      sempatMulai: sql<number>`count(distinct ${tryoutSesi.userId})`.mapWith(Number),
+    })
+    .from(tryoutSesi)
+    .where(inArray(tryoutSesi.tryoutId, tryoutIds))
+    .groupBy(tryoutSesi.tryoutId);
+  return new Map(rows.map(({ tryoutId, ...count }) => [tryoutId, count] as const));
+}
+
 export const tryoutRepo = {
   listTryouts: async ({
     db = defaultDb,
@@ -71,8 +99,12 @@ export const tryoutRepo = {
     ]);
 
     const total = Number(countRows[0]?.count || 0);
+    const peserta = await countPeserta(
+      db,
+      rows.map((row) => row.id),
+    );
     return {
-      items: rows,
+      items: rows.map((row) => ({ ...row, ...(peserta.get(row.id) ?? { peserta: 0, sempatMulai: 0 }) })),
       page: Math.max(page, 1),
       limit: safeLimit,
       total,

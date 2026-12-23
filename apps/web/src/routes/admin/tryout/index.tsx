@@ -140,7 +140,7 @@ function TryoutListPage() {
             </label>
           </div>
           <div className={showMobileList ? "hidden overflow-x-auto md:block" : "overflow-x-auto"}>
-            <Table className="min-w-[760px]">
+            <Table className="min-w-[860px]">
               <TableHeader>
                 <TableRow className="border-sr-line bg-sr-ivory/70 hover:bg-sr-ivory/70">
                   <TableHead className="h-12 px-5 text-xs font-extrabold tracking-wider text-sr-muted uppercase">
@@ -148,6 +148,9 @@ function TryoutListPage() {
                   </TableHead>
                   <TableHead className="h-12 px-3 text-xs font-extrabold tracking-wider text-sr-muted uppercase">
                     Status
+                  </TableHead>
+                  <TableHead className="h-12 px-3 text-xs font-extrabold tracking-wider text-sr-muted uppercase">
+                    Peserta
                   </TableHead>
                   <TableHead className="h-12 px-3 text-xs font-extrabold tracking-wider text-sr-muted uppercase">
                     Deskripsi
@@ -171,6 +174,9 @@ function TryoutListPage() {
                         <Skeleton className="h-4 w-16" />
                       </TableCell>
                       <TableCell>
+                        <Skeleton className="h-4 w-12" />
+                      </TableCell>
+                      <TableCell>
                         <Skeleton className="h-4 w-40" />
                       </TableCell>
                       <TableCell>
@@ -183,7 +189,7 @@ function TryoutListPage() {
                   ))
                 ) : isError ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="px-5 py-12 text-center">
+                    <TableCell colSpan={6} className="px-5 py-12 text-center">
                       <p role="alert" className="mb-3 text-sm text-red-600">
                         Gagal memuat daftar Try Out.
                       </p>
@@ -194,7 +200,7 @@ function TryoutListPage() {
                   </TableRow>
                 ) : tryouts.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="px-5 py-14 text-center">
+                    <TableCell colSpan={6} className="px-5 py-14 text-center">
                       <div className="mx-auto flex max-w-sm flex-col items-center gap-3">
                         <span className="flex size-12 items-center justify-center rounded-full bg-sr-blue-50 text-sr-blue-600">
                           <ExamIcon weight="duotone" className="size-6" />
@@ -214,6 +220,8 @@ function TryoutListPage() {
                       status: string;
                       deskripsi: string | null;
                       createdAt: Date;
+                      peserta?: number;
+                      sempatMulai?: number;
                     }) => (
                       <TableRow
                         key={tryout.id}
@@ -251,6 +259,9 @@ function TryoutListPage() {
                                 : "Draft"}
                           </span>
                         </TableCell>
+                        <TableCell className="px-3 py-5 align-top">
+                          <PesertaCount peserta={tryout.peserta} sempatMulai={tryout.sempatMulai} />
+                        </TableCell>
                         <TableCell className="max-w-[280px] px-3 py-5 align-top text-sm leading-relaxed text-sr-muted">
                           {tryout.deskripsi || "Tanpa deskripsi"}
                         </TableCell>
@@ -285,7 +296,15 @@ function TryoutListPage() {
           {showMobileList && (
             <ul className="divide-y divide-sr-line md:hidden">
               {tryouts.map(
-                (tryout: { id: string; judul: string; status: string; deskripsi: string | null; createdAt: Date }) => (
+                (tryout: {
+                  id: string;
+                  judul: string;
+                  status: string;
+                  deskripsi: string | null;
+                  createdAt: Date;
+                  peserta?: number;
+                  sempatMulai?: number;
+                }) => (
                   <li key={tryout.id} className="space-y-3 px-5 py-4">
                     <div className="flex items-start gap-3">
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-sr-sm bg-sr-blue-50 text-sr-blue-600">
@@ -319,6 +338,7 @@ function TryoutListPage() {
                           {new Date(tryout.createdAt).toLocaleDateString("id-ID")}
                         </span>
                       </div>
+                      <PesertaCount peserta={tryout.peserta} sempatMulai={tryout.sempatMulai} />
                       <div className="flex gap-2">
                         <Button
                           variant="outline"
@@ -383,5 +403,21 @@ function TryoutListPage() {
         </AlertDialogContent>
       </AlertDialog>
     </AdminContainer>
+  );
+}
+
+/**
+ * Peserta dihitung sama dengan "Peringkat X dari Y peserta" di halaman hasil siswa.
+ * Kosong kalau server belum mengirim angkanya (web bisa tayang lebih dulu daripada server).
+ */
+function PesertaCount({ peserta, sempatMulai }: { peserta?: number; sempatMulai?: number }) {
+  if (peserta === undefined) return <span className="text-sm text-sr-muted">-</span>;
+  return (
+    <div className="text-sm leading-tight">
+      <p className="whitespace-nowrap text-sr-ink">
+        <span className="font-extrabold tabular-nums">{peserta}</span> peserta
+      </p>
+      <p className="text-xs whitespace-nowrap text-sr-muted tabular-nums">{sempatMulai ?? peserta} sempat mulai</p>
+    </div>
   );
 }
