@@ -412,12 +412,16 @@ function TryoutListPage() {
  */
 function PesertaCount({ peserta, sempatMulai }: { peserta?: number; sempatMulai?: number }) {
   if (peserta === undefined) return <span className="text-sm text-sr-muted">-</span>;
+  // Termasuk yang masih mengerjakan saat ini, jadi ditulis "belum selesai", bukan "berhenti".
+  const belumSelesai = Math.max(0, (sempatMulai ?? peserta) - peserta);
   return (
     <div className="text-sm leading-tight">
       <p className="whitespace-nowrap text-sr-ink">
         <span className="font-extrabold tabular-nums">{peserta}</span> peserta
       </p>
-      <p className="text-xs whitespace-nowrap text-sr-muted tabular-nums">{sempatMulai ?? peserta} sempat mulai</p>
+      {belumSelesai > 0 && (
+        <p className="text-xs whitespace-nowrap text-sr-muted tabular-nums">{belumSelesai} belum selesai</p>
+      )}
     </div>
   );
 }
