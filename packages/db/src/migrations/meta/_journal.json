@@ -337,6 +337,13 @@
       "when": 1798424791234,
       "tag": "0047_hapus_akun",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798438833726,
+      "tag": "0048_harga_paket_baru",
+      "breakpoints": true
     }
   ]
 }

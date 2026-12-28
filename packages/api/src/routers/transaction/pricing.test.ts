@@ -27,11 +27,11 @@ describe("premium package pricing", () => {
 
   it("uses normal prices from 15 November 2026 00.00 WIB", () => {
     expect(isPromoActive(FIRST_NORMAL_MOMENT)).toBe(false);
-    expect(getPackagePrice("paketmandiri2027", FIRST_NORMAL_MOMENT)).toBe(350_000);
-    expect(getPackagePrice("paketutbk2027", FIRST_NORMAL_MOMENT)).toBe(250_000);
-    expect(getPackagePrice("paket3bulan", FIRST_NORMAL_MOMENT)).toBe(150_000);
-    expect(getPackagePrice("paket1bulan", FIRST_NORMAL_MOMENT)).toBe(100_000);
-    expect(getPackagePrice("paketutbk2027nolive", FIRST_NORMAL_MOMENT)).toBe(200_000);
+    expect(getPackagePrice("paketmandiri2027", FIRST_NORMAL_MOMENT)).toBe(349_000);
+    expect(getPackagePrice("paketutbk2027", FIRST_NORMAL_MOMENT)).toBe(249_000);
+    expect(getPackagePrice("paket3bulan", FIRST_NORMAL_MOMENT)).toBe(149_000);
+    expect(getPackagePrice("paket1bulan", FIRST_NORMAL_MOMENT)).toBe(99_000);
+    expect(getPackagePrice("paketutbk2027nolive", FIRST_NORMAL_MOMENT)).toBe(199_000);
   });
 
   it("lists each package with the price in effect", () => {

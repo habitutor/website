@@ -36,7 +36,7 @@ const FALLBACK_PACKAGES = [
   {
     slug: "paketmandiri2027",
     name: "Paket Sampai Mandiri",
-    normalPrice: 350_000,
+    normalPrice: 349_000,
     promoPrice: 280_000,
     expiresAt: "2027-06-30T23:59:59.999+07:00",
     durationMonths: null,
@@ -44,7 +44,7 @@ const FALLBACK_PACKAGES = [
   {
     slug: "paketutbk2027",
     name: "Paket Sampai UTBK",
-    normalPrice: 250_000,
+    normalPrice: 249_000,
     promoPrice: 200_000,
     expiresAt: "2027-05-01T23:59:59.999+07:00",
     durationMonths: null,
@@ -52,7 +52,7 @@ const FALLBACK_PACKAGES = [
   {
     slug: "paketutbk2027nolive",
     name: "Paket Sampai UTBK Tanpa Live Class",
-    normalPrice: 200_000,
+    normalPrice: 199_000,
     promoPrice: 150_000,
     expiresAt: "2027-05-01T23:59:59.999+07:00",
     durationMonths: null,
@@ -60,7 +60,7 @@ const FALLBACK_PACKAGES = [
   {
     slug: "paket3bulan",
     name: "Paket 3 Bulan",
-    normalPrice: 150_000,
+    normalPrice: 149_000,
     promoPrice: 120_000,
     expiresAt: null,
     durationMonths: 3,
@@ -68,7 +68,7 @@ const FALLBACK_PACKAGES = [
   {
     slug: "paket1bulan",
     name: "Paket 1 Bulan",
-    normalPrice: 100_000,
+    normalPrice: 99_000,
     promoPrice: 50_000,
     expiresAt: null,
     durationMonths: 1,
