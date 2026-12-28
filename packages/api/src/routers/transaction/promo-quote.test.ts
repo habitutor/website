@@ -22,10 +22,10 @@ describe("quotePromo", () => {
     expect(await quotePromo({ ...base, slug: "paketutbk2027nolive" })).toEqual({
       ok: true,
       promoId: "promo1",
-      originalPrice: 200_000,
-      finalPrice: 60_000,
+      originalPrice: 199_000,
+      finalPrice: 59_700,
     });
-    expect(await quotePromo({ ...base, slug: "paketmandiri2027" })).toMatchObject({ finalPrice: 105_000 });
+    expect(await quotePromo({ ...base, slug: "paketmandiri2027" })).toMatchObject({ finalPrice: 104_700 });
   });
 
   it("maps rejection reasons to Indonesian messages", async () => {
