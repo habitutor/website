@@ -24,12 +24,19 @@ export const Route = createFileRoute("/admin/tryout/")({
   component: TryoutListPage,
 });
 
+const FILTER_STATUS = [
+  { value: undefined, label: "Semua" },
+  { value: "published", label: "Dipublikasikan" },
+  { value: "draft", label: "Draft" },
+] as const;
+
 function TryoutListPage() {
   const navigate = useNavigate();
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [status, setStatus] = useState<(typeof FILTER_STATUS)[number]["value"]>();
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
@@ -38,11 +45,12 @@ function TryoutListPage() {
 
   const { data, isPending, isFetching, isError, refetch } = useQuery(
     orpc.admin.tryout.list.tryout.queryOptions({
-      input: { page, limit: TRYOUT_PAGE_SIZE, search: debouncedSearch || undefined },
+      input: { page, limit: TRYOUT_PAGE_SIZE, search: debouncedSearch || undefined, status },
     }),
   );
 
   const tryouts = data?.items ?? [];
+  const isFiltered = Boolean(debouncedSearch || status);
   const validPage = data ? getTryoutPagination(page, data.total).currentPage : page;
 
   useEffect(() => {
@@ -114,8 +122,8 @@ function TryoutListPage() {
             <h2 className="font-extrabold text-sr-ink">Daftar Try Out</h2>
             <p className="text-sm text-sr-muted">Pilih Try Out untuk mengelola subtes, soal, dan status publikasi.</p>
           </div>
-          <div className="border-b border-sr-line px-5 py-4 transition-colors duration-300 focus-within:bg-sr-blue-50/40 sm:px-6">
-            <label className="relative block max-w-xl">
+          <div className="flex flex-col gap-3 border-b border-sr-line px-5 py-4 transition-colors duration-300 focus-within:bg-sr-blue-50/40 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+            <label className="relative block w-full max-w-xl">
               <span className="sr-only">Cari Try Out</span>
               <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-sr-muted" />
               <input
@@ -138,6 +146,24 @@ function TryoutListPage() {
                 </button>
               )}
             </label>
+            <div role="group" aria-label="Filter status" className="flex shrink-0 gap-1 sm:gap-2">
+              {FILTER_STATUS.map(({ value, label }) => (
+                <Button
+                  key={label}
+                  type="button"
+                  size="sm"
+                  variant={status === value ? "default" : "outline"}
+                  aria-pressed={status === value}
+                  className="flex-auto rounded-full px-1.5 text-xs sm:flex-none sm:px-4 sm:text-sm"
+                  onClick={() => {
+                    setStatus(value);
+                    setPage(1);
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
           </div>
           <div className={showMobileList ? "hidden overflow-x-auto md:block" : "overflow-x-auto"}>
             <Table className="min-w-[860px]">
@@ -205,9 +231,13 @@ function TryoutListPage() {
                         <span className="flex size-12 items-center justify-center rounded-full bg-sr-blue-50 text-sr-blue-600">
                           <ExamIcon weight="duotone" className="size-6" />
                         </span>
-                        <p className="font-extrabold text-sr-ink">Belum ada Try Out</p>
+                        <p className="font-extrabold text-sr-ink">
+                          {isFiltered ? "Tidak ada Try Out yang cocok" : "Belum ada Try Out"}
+                        </p>
                         <p className="text-sm text-sr-muted">
-                          Buat simulasi pertama untuk mulai menambahkan subtes dan soal.
+                          {isFiltered
+                            ? "Coba ganti kata pencarian atau filter statusnya."
+                            : "Buat simulasi pertama untuk mulai menambahkan subtes dan soal."}
                         </p>
                       </div>
                     </TableCell>
