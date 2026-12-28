@@ -1,0 +1,3 @@
+ALTER TABLE "user_flashcard_question_answer" DROP CONSTRAINT "user_flashcard_question_answer_attempt_id_user_flashcard_attempt_id_fk";
+--> statement-breakpoint
+ALTER TABLE "user_flashcard_question_answer" ADD CONSTRAINT "user_flashcard_question_answer_attempt_id_user_flashcard_attempt_id_fk" FOREIGN KEY ("attempt_id") REFERENCES "public"."user_flashcard_attempt"("id") ON DELETE cascade ON UPDATE no action;

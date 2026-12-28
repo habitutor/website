@@ -11,9 +11,7 @@ export const userFlashcardQuestionAnswer = pgTable(
       .notNull()
       .references(() => question.id, { onDelete: "cascade" }),
     selectedAnswerId: integer().references(() => questionAnswerOption.id, { onDelete: "set null" }),
-    attemptId: integer().references(() => userFlashcardAttempt.id, {
-      onDelete: "set null",
-    }),
+    attemptId: integer().references(() => userFlashcardAttempt.id, { onDelete: "cascade" }),
     answeredAt: timestamp("answered_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
