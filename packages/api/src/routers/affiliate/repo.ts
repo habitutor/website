@@ -224,6 +224,17 @@ export const affiliateRepo = {
       .orderBy(desc(referralUsage.createdAt))
       .limit(100);
 
+    // Daftar di atas dibatasi 100 terbaru, jadi jumlahnya dihitung terpisah dari semua teman.
+    const [totals] = await db
+      .select({
+        signups: sql<number>`cast(count(*) as integer)`,
+        buyers: sql<number>`cast(count(*) filter (where ${affiliateCommission.status} = 'active' and ${transaction.status} is distinct from 'failed') as integer)`,
+      })
+      .from(referralUsage)
+      .leftJoin(transaction, eq(transaction.id, referralUsage.transactionId))
+      .leftJoin(affiliateCommission, eq(affiliateCommission.transactionId, referralUsage.transactionId))
+      .where(eq(referralUsage.referralCodeId, codeRecord.id));
+
     const now = Date.now();
     const referrals = referred.map((row) => ({
       name: maskName(row.name),
@@ -242,8 +253,8 @@ export const affiliateRepo = {
     return {
       code: codeRecord.code,
       canCustomizeCode: !codeRecord.previousCode,
-      signupCount: referred.length,
-      buyerCount: referrals.filter((r) => r.status === "holding" || r.status === "earned").length,
+      signupCount: totals?.signups ?? 0,
+      buyerCount: totals?.buyers ?? 0,
       balance,
       referrals,
       payouts: payouts
